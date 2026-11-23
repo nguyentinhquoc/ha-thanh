@@ -9,7 +9,7 @@ import { reminderText } from './clinic/telegram/visit-messages.js';
 const baseEnv = {
   DATABASE_URL: 'mysql://u:p@db:3306/hathanh',
   JWT_SECRET: 'x'.repeat(48),
-  APP_URL: 'https://phongkhamngoaihathanh.io.vn',
+  APP_URL: 'https://phongkhamngoaihathanh.vn',
   TELEGRAM_WEBHOOK_SECRET: 'abcDEF123_secret',
 };
 
@@ -21,7 +21,7 @@ describe('cấu hình production', () => {
   it('cấu hình đúng thì chạy được', () => expect(issues({})).toEqual([]));
   it('chặn APP_URL localhost / http', () => {
     expect(issues({ APP_URL: 'http://localhost:3100' })).toContain('APP_URL');
-    expect(issues({ APP_URL: 'http://phongkhamngoaihathanh.io.vn' })).toContain('APP_URL');
+    expect(issues({ APP_URL: 'http://phongkhamngoaihathanh.vn' })).toContain('APP_URL');
   });
   it('chặn secret mẫu trong .env.example', () => {
     expect(issues({ JWT_SECRET: 'change-me-to-a-long-random-string-at-least-32-chars' })).toContain('JWT_SECRET');

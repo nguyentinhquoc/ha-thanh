@@ -132,7 +132,7 @@ describe('tin Telegram booking', () => {
   });
   it('chỉ thêm nút mở admin khi site chạy https công khai', () => {
     expect(adminLinkAllowed('http://localhost:3100')).toBe(false);
-    expect(adminLinkAllowed('https://phongkhamngoaihathanh.io.vn')).toBe(true);
+    expect(adminLinkAllowed('https://phongkhamngoaihathanh.vn')).toBe(true);
   });
   it('báo cáo cuối ngày', () => {
     const text = reportText({

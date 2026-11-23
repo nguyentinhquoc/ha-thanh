@@ -45,7 +45,7 @@ export const envSchema = z.object({
   const fail = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
   const placeholder = (text: string) => /change-me|^dev-/i.test(text);
   if (!isPublicHttpsUrl(value.APP_URL)) {
-    fail('APP_URL', 'Production cần APP_URL là địa chỉ https thật, vd https://phongkhamngoaihathanh.io.vn');
+    fail('APP_URL', 'Production cần APP_URL là địa chỉ https thật, vd https://phongkhamngoaihathanh.vn');
   }
   if (placeholder(value.JWT_SECRET)) fail('JWT_SECRET', 'Đổi JWT_SECRET thành chuỗi ngẫu nhiên (đang là giá trị mẫu)');
   if (value.TELEGRAM_BOT_TOKEN && placeholder(value.TELEGRAM_WEBHOOK_SECRET)) {
