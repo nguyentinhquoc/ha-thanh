@@ -1,0 +1,95 @@
+<!-- Hero trang chủ phòng khám -->
+<section id="hero" class="hero section">
+
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="hero-content" data-aos="fade-up" data-aos-delay="200">
+          <div class="company-badge mb-4">
+            <i class="bi bi-hospital me-2"></i>
+            Số 52 Tuệ Tĩnh, Nam Thành, TP. Ninh Bình
+          </div>
+
+          <h1 class="mb-3">
+            Phòng khám Ngoại Hà Thành <br>
+            <span class="accent-text">Ninh Bình</span>
+          </h1>
+          <p class="hero-tagline">{{ site.slogan }}</p>
+
+          <p class="mb-4">
+            Bác sĩ chuyên khoa nhiều năm công tác tại bệnh viện công lớn trực tiếp thăm khám và điều trị:
+            ngoại khoa – nam khoa, chấn thương – chỉnh hình, thẩm mỹ và trị liệu phục hồi. Quy trình chuẩn y khoa,
+            tư vấn riêng tư, chi phí rõ ràng.
+          </p>
+
+          {% set heroServices = navServices() %}
+          {% if heroServices.length %}
+          <ul class="hero-service-pills" aria-label="Dịch vụ nổi bật">
+            {% for svc in heroServices %}
+              <li><a href="/dich-vu/{{ svc.slug }}"><i class="bi {{ svc.icon }}"></i> {{ svc.menuLabel }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          <div class="hero-buttons">
+            <a href="#dat-lich" class="btn btn-primary">Đặt lịch khám</a>
+            <a href="tel:{{ site.hotline }}" class="btn btn-call"><i class="bi bi-telephone-fill"></i> {{ site.hotlineText }}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-image" data-aos="zoom-out" data-aos-delay="300">
+          <img src="/assets/img/clinic/doi-ngu-bac-si.webp" alt="Đội ngũ bác sĩ Phòng khám Ngoại Hà Thành" class="img-fluid" width="985" height="610" fetchpriority="high">
+
+          <div class="customers-badge">
+            <img src="/assets/img/clinic/logo.webp" alt="" class="badge-logo" width="48" height="48">
+            <p class="mb-0"><strong>BS. CKI – ĐH Y Hà Nội</strong><br>trực tiếp thăm khám &amp; điều trị</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row stats-row gy-0 gy-md-4 mt-5" data-aos="fade-up" data-aos-delay="500">
+      <div class="col-lg-3 col-6">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+          <div class="stat-content">
+            <h4>Bác sĩ chuyên khoa</h4>
+            <p class="mb-0">Trực tiếp thăm khám</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+          <div class="stat-content">
+            <h4>Chuẩn y khoa</h4>
+            <p class="mb-0">Vô khuẩn, an toàn</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-lock"></i></div>
+          <div class="stat-content">
+            <h4>Kín đáo</h4>
+            <p class="mb-0">Bảo mật thông tin</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="bi bi-clock"></i></div>
+          <div class="stat-content">
+            <h4>Mở cửa đến 22h</h4>
+            <p class="mb-0">Cả thứ 7, chủ nhật</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section><!-- /Hero Section -->

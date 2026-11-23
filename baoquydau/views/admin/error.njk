@@ -1,0 +1,11 @@
+{% extends "layouts/admin.njk" %}
+{% block content %}
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <h1 class="display-4 fw-bold text-primary mb-2">{{ status }}</h1>
+      <h4 class="mb-2">{{ 'Không có quyền truy cập' if status == 403 else ('Không tìm thấy trang' if status == 404 else 'Có lỗi xảy ra') }}</h4>
+      <p class="text-muted mb-4">{{ message }}</p>
+      <a href="/admin" class="btn btn-primary"><i class="bx bx-home me-1"></i>Về trang tổng quan</a>
+    </div>
+  </div>
+{% endblock %}

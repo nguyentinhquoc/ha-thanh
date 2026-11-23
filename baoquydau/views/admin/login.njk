@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" class="light-style customizer-hide" dir="ltr" data-theme="theme-default" data-assets-path="/admin/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Đăng nhập quản trị | {{ site.shortName }}</title>
+  <link rel="icon" href="/assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/vendor/fonts/boxicons.css">
+  <link rel="stylesheet" href="/admin/vendor/css/core.css">
+  <link rel="stylesheet" href="/admin/vendor/css/theme-default.css">
+  <link rel="stylesheet" href="/admin/css/demo.css">
+  <link rel="stylesheet" href="/admin/vendor/css/pages/page-auth.css">
+  <link rel="stylesheet" href="/admin/css/admin.css?v={{ assetVersion }}">
+</head>
+<body>
+  <div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+      <div class="authentication-inner">
+        <div class="card">
+          <div class="card-body">
+            <div class="app-brand justify-content-center mb-3">
+              <a href="/" class="app-brand-link gap-2">
+                <img src="{{ site.logo }}" alt="Logo {{ site.name }}" width="44" height="44">
+                <span class="app-brand-text demo text-body fw-bolder fs-4 text-capitalize">{{ site.shortName }}</span>
+              </a>
+            </div>
+            <h4 class="mb-2">Trang quản trị 👋</h4>
+            <p class="mb-4">Đăng nhập để quản lý lịch hẹn, khách hàng và nội dung website.</p>
+
+            <form id="loginForm" class="mb-3" data-api="/api/auth/login" data-method="POST" data-success="redirect-data" novalidate>
+              <div class="alert alert-danger d-none" data-form-error></div>
+              <input type="hidden" name="next" value="{{ next }}">
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" autocomplete="username" autofocus required>
+                <div class="invalid-feedback" data-error-for="email"></div>
+              </div>
+              <div class="mb-3 form-password-toggle">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <div class="input-group input-group-merge">
+                  <input type="password" id="password" class="form-control" name="password" autocomplete="current-password" required>
+                  <span class="input-group-text cursor-pointer" data-toggle-password><i class="bx bx-hide"></i></span>
+                </div>
+                <div class="invalid-feedback" data-error-for="password"></div>
+              </div>
+              <button class="btn btn-primary d-grid w-100" type="submit">Đăng nhập</button>
+            </form>
+            <p class="text-center text-muted small mb-0">Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+  <script src="/admin/vendor/libs/popper/popper.js"></script>
+  <script src="/admin/vendor/js/bootstrap.js"></script>
+  <script src="/admin/js/api.js?v={{ assetVersion }}"></script>
+  <script nonce="{{ cspNonce }}">
+    document.querySelector('[data-toggle-password]').addEventListener('click', function () {
+      var input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      this.querySelector('i').className = input.type === 'password' ? 'bx bx-hide' : 'bx bx-show';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import pagination, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Bài viết</h4>
+    <p class="text-muted mb-0">Viết bài chuẩn SEO cho blog. Bài đặt ngày đăng ở tương lai sẽ tự hiện khi tới giờ.</p>
+  </div>
+  <a href="/admin/bai-viet/tao" class="btn btn-primary"><i class="bx bx-edit me-1"></i>Viết bài mới</a>
+</div>
+
+{% set tabs = [
+  { key: '', label: 'Tất cả', count: counts.all },
+  { key: 'published', label: 'Đã đăng', count: counts.published },
+  { key: 'scheduled', label: 'Hẹn giờ', count: counts.scheduled },
+  { key: 'draft', label: 'Nháp', count: counts.draft },
+  { key: 'trash', label: 'Thùng rác', count: counts.trash }
+] %}
+<ul class="nav nav-pills flex-nowrap overflow-auto mb-3 pb-1">
+  {% for tab in tabs %}
+    <li class="nav-item"><a class="nav-link text-nowrap{% if (query.status or '') == tab.key %} active{% endif %}" href="{{ 1 | pageUrl('/admin/bai-viet', { status: tab.key, q: query.q, category: query.category, tag: query.tag }) }}">{{ tab.label }} <span class="badge rounded-pill bg-label-secondary ms-1">{{ tab.count }}</span></a></li>
+  {% endfor %}
+</ul>
+
+<div class="card">
+  <div class="card-body border-bottom">
+    <form method="get" class="row g-2">
+      {% if query.status %}<input type="hidden" name="status" value="{{ query.status }}">{% endif %}
+      <div class="col-md-5"><input type="search" class="form-control" name="q" value="{{ query.q or '' }}" placeholder="Tìm theo tiêu đề" aria-label="Tìm bài viết"></div>
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="category" aria-label="Danh mục">
+          <option value="">Mọi danh mục</option>
+          {% for c in categories %}<option value="{{ c.id }}"{% if query.category == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="tag" aria-label="Thẻ">
+          <option value="">Mọi thẻ</option>
+          {% for t in tags %}<option value="{{ t.id }}"{% if query.tag == t.id %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit" aria-label="Lọc"><i class="bx bx-filter-alt"></i></button></div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Bài viết</th><th>Danh mục</th><th>Trạng thái</th><th class="text-center">Lượt xem</th><th>Cập nhật</th><th></th></tr></thead>
+      <tbody>
+        {% for p in items %}
+        {% set scheduled = p.status == 'PUBLISHED' and p.publishedAt and p.publishedAt > now %}
+        <tr>
+          <td style="min-width: 280px">
+            <div class="d-flex align-items-center gap-3">
+              {% if p.coverImage %}<img src="{{ p.coverImage }}" alt="" width="64" height="40" class="rounded object-fit-cover flex-shrink-0">{% endif %}
+              <div>
+                <a href="/admin/bai-viet/{{ p.id }}" class="fw-semibold d-block">{{ p.title }}</a>
+                <small class="text-muted">/blog/{{ p.slug }}{% if p.tags.length %} · {% for t in p.tags %}#{{ t.tag.name }} {% endfor %}{% endif %}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.category.name if p.category else '—' }}</td>
+          <td>
+            {% if p.deletedAt %}<span class="badge bg-label-dark">Thùng rác</span>
+            {% elif p.status == 'DRAFT' %}<span class="badge bg-label-secondary">Nháp</span>
+            {% elif scheduled %}<span class="badge bg-label-warning">Hẹn {{ p.publishedAt | vnDate('HH:mm DD/MM') }}</span>
+            {% else %}<span class="badge bg-label-success">Đã đăng</span>{% endif %}
+            {% if p.noindex %}<span class="badge bg-label-danger ms-1">noindex</span>{% endif %}
+          </td>
+          <td class="text-center">{{ p.viewCount }}</td>
+          <td class="text-nowrap"><small>{{ p.updatedAt | vnDate }}</small></td>
+          <td class="text-end text-nowrap">
+            {% if p.deletedAt %}
+              <button type="button" class="btn btn-sm btn-outline-primary" data-action="/api/admin/posts/{{ p.id }}/restore" data-method="PATCH" data-success-message="Đã khôi phục bài viết">Khôi phục</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-action="/api/admin/posts/{{ p.id }}/permanent" data-method="DELETE" data-confirm="Xoá vĩnh viễn “{{ p.title }}”? Không thể hoàn tác.">Xoá hẳn</button>
+            {% else %}
+              {% if p.status == 'PUBLISHED' and not scheduled %}<a href="/blog/{{ p.slug }}" target="_blank" rel="noopener" class="btn btn-sm btn-icon btn-text-secondary" aria-label="Xem trên web"><i class="bx bx-link-external"></i></a>{% endif %}
+              <a href="/admin/bai-viet/{{ p.id }}" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa"><i class="bx bx-edit"></i></a>
+              <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Chuyển vào thùng rác" data-action="/api/admin/posts/{{ p.id }}" data-method="DELETE" data-confirm="Chuyển “{{ p.title }}” vào thùng rác?" data-success-message="Đã chuyển vào thùng rác"><i class="bx bx-trash"></i></button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có bài viết nào' if not query.q else 'Không tìm thấy bài viết') }}{% endif %}
+  </div>
+  <div class="card-footer">{{ pagination(meta, '/admin/bai-viet', query) }}</div>
+</div>
+{% endblock %}

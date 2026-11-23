@@ -1,0 +1,115 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusBadge, pagination, empty, statusMenu %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Lịch hẹn & lượt khám</h4>
+    <p class="text-muted mb-0">Khách đặt trên website và khách vãng lai, theo dõi từng bước tới khi khám xong.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/admin/lich-hen/ngay" class="btn btn-outline-primary"><i class="bx bx-calendar-week me-1"></i>Bảng theo ngày</a>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#walkInModal"><i class="bx bx-user-plus me-1"></i>Khách vãng lai</button>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      {% if query.status %}<input type="hidden" name="status" value="{{ query.status }}">{% endif %}
+      <div class="col-md-4">
+        <label class="form-label" for="fq">Tìm kiếm</label>
+        <input type="search" class="form-control" id="fq" name="q" value="{{ query.q or '' }}" placeholder="Tên, SĐT hoặc mã HT-…">
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="fservice">Dịch vụ</label>
+        <select class="form-select" id="fservice" name="service">
+          <option value="">Tất cả</option>
+          {% for s in serviceOptions %}<option value="{{ s.id }}"{% if query.service == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="fsource">Nguồn</label>
+        <select class="form-select" id="fsource" name="source">
+          <option value="">Tất cả</option>
+          {% for key, label in VISIT_SOURCE %}<option value="{{ key }}"{% if query.source == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="fdate">Lọc theo</label>
+        <select class="form-select" id="fdate" name="dateField">
+          <option value="visit"{% if query.dateField == 'visit' %} selected{% endif %}>Ngày khám</option>
+          <option value="created"{% if query.dateField == 'created' %} selected{% endif %}>Ngày đặt</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="ffrom">Từ ngày</label>
+        <input type="date" class="form-control" id="ffrom" name="from" value="{{ query.from or '' }}">
+      </div>
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="fto">Đến ngày</label>
+        <input type="date" class="form-control" id="fto" name="to" value="{{ query.to or '' }}">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-primary" type="submit" aria-label="Lọc"><i class="bx bx-filter-alt"></i></button>
+      </div>
+      <div class="col-12 small">
+        Nhanh:
+        <a href="?dateField=visit&from={{ todayKey }}&to={{ todayKey }}">Hôm nay</a> ·
+        <a href="?status=NEW">Chưa gọi</a> ·
+        <a href="?status=NO_ANSWER">Không nghe máy</a> ·
+        <a href="?status=SCHEDULED">Đã hẹn</a> ·
+        <a href="/admin/lich-hen?all=1">Mọi ngày (bỏ lọc)</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if (query.from or query.to) and uncalledAll > 0 %}
+<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <span><i class="bx bx-phone-call me-1"></i>{{ 'Đang xem lượt khám hôm nay.' if isTodayView else 'Đang lọc theo ngày.' }} Có <strong>{{ uncalledAll }}</strong> booking <strong>chưa gọi / không nghe máy</strong> (tính mọi ngày).</span>
+  <a href="/admin/lich-hen?all=1&status=NEW" class="btn btn-sm btn-warning">Xem booking chưa gọi</a>
+</div>
+{% endif %}
+
+{% set baseQuery = { q: query.q, source: query.source, service: query.service, dateField: query.dateField, from: query.from, to: query.to } %}
+<ul class="nav nav-pills flex-nowrap overflow-auto mb-3 pb-1">
+  <li class="nav-item"><a class="nav-link text-nowrap{% if not query.status %} active{% endif %}" href="{{ 1 | pageUrl('/admin/lich-hen', baseQuery) }}">Tất cả <span class="badge rounded-pill bg-label-secondary ms-1">{{ counts.all }}</span></a></li>
+  {% for s in STATUS_ORDER %}
+    <li class="nav-item">
+      <a class="nav-link text-nowrap{% if query.status == s %} active{% endif %}" href="{{ 1 | pageUrl('/admin/lich-hen', { q: query.q, source: query.source, service: query.service, dateField: query.dateField, from: query.from, to: query.to, status: s }) }}">
+        {{ s | statusLabel }} <span class="badge rounded-pill bg-label-{{ s | statusColor }} ms-1">{{ counts[s] }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Mã / Thời gian</th><th>Khách hàng</th><th>Dịch vụ / vấn đề</th><th>Ngày khám</th><th>Nguồn</th><th>Trạng thái</th><th class="text-end">Tiền</th><th></th></tr>
+      </thead>
+      <tbody class="table-border-bottom-0">
+        {% for v in items %}
+        <tr>
+          <td><a href="/admin/lich-hen/{{ v.id }}" class="fw-semibold">{{ v.code }}</a><br><small class="text-muted">{{ v.createdAt | vnDate('HH:mm DD/MM/YY') }}</small></td>
+          <td><a href="/admin/khach-hang/{{ v.customer.id }}" class="text-body fw-semibold">{{ v.customer.fullName }}</a><br><a href="tel:{{ v.customer.phone }}" class="small">{{ v.customer.phone | phone }}</a></td>
+          <td class="cell-truncate" title="{{ v.concern or '' }}">{% if v.servicePage %}<span class="badge bg-label-info">{{ v.servicePage.name }}</span><br>{% endif %}{{ v.concern or ('' if v.servicePage else '—') }}</td>
+          <td>{{ v.visitDate | dateOnly }}{% if v.scheduledAt %}<br><small class="text-primary"><i class="bx bx-time-five"></i> {{ v.scheduledAt | vnDate('HH:mm') }}</small>{% endif %}</td>
+          <td><span class="badge bg-label-secondary">{{ v.source | sourceLabel }}</span></td>
+          <td>{{ statusBadge(v.status) }}</td>
+          <td class="text-end">
+            {% if v.totals.total %}{{ v.totals.total | money }}{% if v.totals.due %}<br><small class="text-danger">nợ {{ v.totals.due | money }}</small>{% endif %}{% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="text-end">{{ statusMenu(v) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Không có lượt khám nào khớp bộ lọc') }}{% endif %}
+  </div>
+  <div class="card-footer">{{ pagination(meta, '/admin/lich-hen', query) }}</div>
+</div>
+{% endblock %}

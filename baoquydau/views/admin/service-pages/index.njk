@@ -1,0 +1,91 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import empty %}
+
+{% block styles %}<link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.css">{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Trang dịch vụ</h4>
+    <p class="text-muted mb-0">Mỗi dịch vụ là 1 trang <code>/dich-vu/…</code> trên website. Kéo thả để đổi thứ tự trên menu, trang chủ và bảng giá. Tắt <strong>Hiển thị</strong> để ẩn khỏi website.</p>
+  </div>
+  {% if not trash %}
+  <a href="/admin/trang-dich-vu/tao" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Thêm dịch vụ</a>
+  {% endif %}
+</div>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link{% if not trash %} active{% endif %}" href="/admin/trang-dich-vu">Đang dùng</a></li>
+  <li class="nav-item"><a class="nav-link{% if trash %} active{% endif %}" href="/admin/trang-dich-vu?filter=trash">Thùng rác ({{ trashCount }})</a></li>
+</ul>
+
+<div class="card">
+  <div class="table-responsive">
+    {% if items.length %}
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          {% if not trash %}<th style="width: 40px"></th><th style="width: 40px">#</th>{% endif %}
+          <th>Dịch vụ</th>
+          <th class="text-center">FAQ</th>
+          <th class="text-center">Bài viết</th>
+          <th class="text-center">Lượt đặt</th>
+          {% if not trash %}<th class="text-center">Hiển thị</th><th class="text-center">Trang chủ</th>{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody{% if not trash %} data-sortable="/api/admin/service-pages/reorder"{% endif %}>
+        {% for s in items %}
+        <tr data-id="{{ s.id }}">
+          {% if not trash %}
+          <td><i class="bx bx-grid-vertical drag-handle fs-4" title="Kéo để sắp xếp"></i></td>
+          <td class="text-muted" data-order>{{ loop.index }}</td>
+          {% endif %}
+          <td style="min-width: 260px">
+            <div class="d-flex align-items-center gap-3">
+              <span class="avatar-initial rounded bg-label-primary d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px"><i class="bi {{ s.icon }} fs-5"></i></span>
+              <div>
+                {% if trash %}<span class="fw-semibold">{{ s.name }}</span>{% else %}<a href="/admin/trang-dich-vu/{{ s.id }}" class="fw-semibold">{{ s.name }}</a>{% endif %}
+                {% if s.menuLabel and s.menuLabel != s.name %}<span class="badge bg-label-secondary ms-1">Menu: {{ s.menuLabel }}</span>{% endif %}
+                <div class="small text-muted">/dich-vu/{{ s.slug }}{% if s.noindex %} · <span class="text-warning">noindex</span>{% endif %}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-center"><a href="/admin/hoi-dap?service={{ s.id }}">{{ s._count.faqs }}</a></td>
+          <td class="text-center">{{ s._count.posts }}</td>
+          <td class="text-center">{% if me.role != 'EDITOR' %}<a href="/admin/lich-hen?all=1&service={{ s.id }}">{{ s._count.visits }}</a>{% else %}{{ s._count.visits }}{% endif %}</td>
+          {% if not trash %}
+          <td class="text-center">
+            <div class="form-check form-switch d-inline-block">
+              <input class="form-check-input" type="checkbox" aria-label="Hiển thị {{ s.name }}" data-toggle-url="/api/admin/service-pages/{{ s.id }}" data-field="isActive" data-message="Đã cập nhật hiển thị"{% if s.isActive %} checked{% endif %}>
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="form-check form-switch d-inline-block">
+              <input class="form-check-input" type="checkbox" aria-label="Hiện {{ s.name }} ở trang chủ" data-toggle-url="/api/admin/service-pages/{{ s.id }}" data-field="showOnHome" data-message="Đã cập nhật trang chủ"{% if s.showOnHome %} checked{% endif %}>
+            </div>
+          </td>
+          {% endif %}
+          <td class="text-end text-nowrap">
+            {% if trash %}
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action="/api/admin/service-pages/{{ s.id }}/restore" data-method="PATCH">Khôi phục</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="/api/admin/service-pages/{{ s.id }}/permanent" data-method="DELETE" data-confirm="Xoá vĩnh viễn dịch vụ “{{ s.name }}”? FAQ, bài viết và lượt khám liên quan vẫn được giữ nhưng bỏ liên kết. Không thể hoàn tác.">Xoá hẳn</button>
+            {% else %}
+            {% if s.isActive %}<a href="/dich-vu/{{ s.slug }}" target="_blank" rel="noopener" class="btn btn-sm btn-icon btn-text-secondary" aria-label="Xem trên web"><i class="bx bx-link-external"></i></a>{% endif %}
+            <a href="/admin/trang-dich-vu/{{ s.id }}" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa"><i class="bx bx-edit"></i></a>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Chuyển vào thùng rác" data-action="/api/admin/service-pages/{{ s.id }}" data-method="DELETE" data-confirm="Chuyển dịch vụ “{{ s.name }}” vào thùng rác? Trang /dich-vu/{{ s.slug }} sẽ ngừng hiển thị."><i class="bx bx-trash"></i></button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Thùng rác trống' if trash else 'Chưa có dịch vụ nào') }}{% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/vendor/npm/sortablejs/Sortable.min.js"></script>
+<script src="/admin/js/service-pages.js?v={{ assetVersion }}"></script>
+{% endblock %}

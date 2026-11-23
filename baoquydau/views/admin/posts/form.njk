@@ -1,0 +1,160 @@
+{% extends "layouts/admin.njk" %}
+
+{% block content %}
+<form id="postForm" data-api="{{ '/api/admin/posts/' + post.id if post else '/api/admin/posts' }}" data-method="{{ 'PUT' if post else 'POST' }}" data-custom novalidate>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <a href="/admin/bai-viet" class="small"><i class="bx bx-arrow-back"></i> Bài viết</a>
+      <h4 class="fw-bold mb-0 mt-1">{{ title }}</h4>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if publicUrl and post.status == 'PUBLISHED' %}<a href="{{ publicUrl }}" target="_blank" rel="noopener" class="btn btn-outline-secondary"><i class="bx bx-link-external me-1"></i>Xem trên web</a>{% endif %}
+      <button type="submit" class="btn btn-outline-primary" data-save-status="DRAFT"><i class="bx bx-save me-1"></i>Lưu nháp</button>
+      <button type="submit" class="btn btn-primary" data-save-status="PUBLISHED"><i class="bx bx-send me-1"></i>{{ 'Cập nhật & đăng' if post and post.status == 'PUBLISHED' else 'Đăng bài' }}</button>
+    </div>
+  </div>
+  <div class="alert alert-danger d-none" data-form-error></div>
+  <input type="hidden" name="status" value="{{ post.status if post else 'DRAFT' }}">
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="pTitle">Tiêu đề bài viết *</label>
+            <input type="text" class="form-control form-control-lg" id="pTitle" name="title" value="{{ post.title if post else '' }}" maxlength="200" required>
+            <div class="invalid-feedback" data-error-for="title"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pSlug">Đường dẫn (slug)</label>
+            <div class="input-group">
+              <span class="input-group-text">/blog/</span>
+              <input type="text" class="form-control" id="pSlug" name="slug" value="{{ post.slug if post else '' }}" maxlength="120" placeholder="tu-dong-tao-tu-tieu-de">
+              <button class="btn btn-outline-secondary" type="button" data-slug-regen title="Tạo lại từ tiêu đề"><i class="bx bx-refresh"></i></button>
+            </div>
+            <div class="invalid-feedback" data-error-for="slug"></div>
+            {% if post and post.status == 'PUBLISHED' %}<div class="form-text">Đổi slug của bài đã đăng: đường dẫn cũ tự chuyển hướng 301 sang đường dẫn mới.</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pExcerpt">Tóm tắt <small class="text-muted">(hiện ở danh sách bài và đầu bài viết)</small></label>
+            <textarea class="form-control" id="pExcerpt" name="excerpt" rows="2" maxlength="500">{{ post.excerpt if post else '' }}</textarea>
+          </div>
+          <label class="form-label" for="pContent">Nội dung *</label>
+          <textarea id="pContent" name="content" rows="20">{{ post.content if post else '' }}</textarea>
+          <div class="invalid-feedback" data-error-for="content"></div>
+          <div class="form-text">Dùng <strong>Heading 2 / Heading 3</strong> cho các mục: trang bài viết tự tạo mục lục. Ảnh phải có mô tả (alt).</div>
+        </div>
+      </div>
+
+      {# ───── SEO ───── #}
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title m-0"><i class="bx bx-search-alt me-1"></i>Tối ưu SEO</h5>
+          <span class="badge bg-label-secondary" data-seo-score>—</span>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="pKeyword">Từ khoá chính</label>
+            <input type="text" class="form-control" id="pKeyword" name="focusKeyword" value="{{ post.focusKeyword if post else '' }}" maxlength="100" placeholder="VD: cắt bao quy đầu ninh bình">
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between"><label class="form-label" for="pSeoTitle">SEO title</label><small class="char-count" data-count-for="pSeoTitle" data-min="30" data-max="60"></small></div>
+            <input type="text" class="form-control" id="pSeoTitle" name="seoTitle" value="{{ post.seoTitle if post else '' }}" maxlength="120" placeholder="Để trống = dùng tiêu đề bài + tên phòng khám">
+            <div class="invalid-feedback" data-error-for="seoTitle"></div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between"><label class="form-label" for="pSeoDesc">Meta description</label><small class="char-count" data-count-for="pSeoDesc" data-min="120" data-max="160"></small></div>
+            <textarea class="form-control" id="pSeoDesc" name="seoDescription" rows="2" maxlength="300" placeholder="Để trống = dùng đoạn tóm tắt">{{ post.seoDescription if post else '' }}</textarea>
+          </div>
+          <label class="form-label">Xem trước trên Google</label>
+          <div class="serp-preview mb-3">
+            <div class="serp-url">{{ appUrl | replace('https://', '') | replace('http://', '') }} › blog › <span data-serp-slug></span></div>
+            <div class="serp-title" data-serp-title></div>
+            <div class="serp-desc" data-serp-desc></div>
+          </div>
+          <ul class="seo-checklist ps-0 small mb-3" data-seo-checklist></ul>
+
+          <a class="small" data-bs-toggle="collapse" href="#seoAdvanced" role="button" aria-expanded="false">Nâng cao (canonical, ảnh chia sẻ, noindex) <i class="bx bx-chevron-down"></i></a>
+          <div class="collapse mt-3" id="seoAdvanced">
+            <div class="mb-3">
+              <label class="form-label" for="pCanonical">Canonical URL</label>
+              <input type="url" class="form-control" id="pCanonical" name="canonicalUrl" value="{{ post.canonicalUrl if post else '' }}" placeholder="Để trống = chính đường dẫn bài này">
+              <div class="invalid-feedback" data-error-for="canonicalUrl"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="pOg">Ảnh chia sẻ mạng xã hội (OG image)</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="pOg" name="ogImage" value="{{ post.ogImage if post else '' }}" placeholder="Để trống = dùng ảnh bìa">
+                <button class="btn btn-outline-secondary" type="button" data-upload-to="pOg"><i class="bx bx-upload"></i></button>
+              </div>
+              <div class="invalid-feedback" data-error-for="ogImage"></div>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="pNoindex" name="noindex"{% if post and post.noindex %} checked{% endif %}>
+              <label class="form-check-label" for="pNoindex">Không cho Google index bài này (noindex)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Xuất bản</h5></div>
+        <div class="card-body">
+          <p class="mb-2">Trạng thái: <strong>{{ ('Đã đăng' if post.status == 'PUBLISHED' else 'Nháp') if post else 'Bài mới' }}</strong></p>
+          <label class="form-label" for="pPublishedAt">Ngày đăng</label>
+          <input type="datetime-local" class="form-control" id="pPublishedAt" name="publishedAt" value="{{ publishedAtInput }}">
+          <div class="form-text">Để trống = đăng ngay khi bấm “Đăng bài”. Chọn ngày tương lai = hẹn giờ đăng.</div>
+          <div class="invalid-feedback" data-error-for="publishedAt"></div>
+          {% if post %}<p class="small text-muted mt-3 mb-0">Tác giả: {{ post.author.fullName if post.author else '—' }} · Lượt xem: {{ post.viewCount }}<br>Cập nhật: {{ post.updatedAt | vnDate }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Phân loại</h5></div>
+        <div class="card-body">
+          <label class="form-label" for="pCategory">Danh mục</label>
+          <select class="form-select mb-3" id="pCategory" name="categoryId">
+            <option value="">— Chưa phân loại —</option>
+            {% for c in categories %}<option value="{{ c.id }}"{% if post and post.categoryId == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+          <label class="form-label" for="pService">Dịch vụ liên quan</label>
+          <select class="form-select" id="pService" name="servicePageId">
+            <option value="">— Không gắn dịch vụ —</option>
+            {% for s in serviceOptions %}<option value="{{ s.id }}"{% if post and post.servicePageId == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+          </select>
+          <div class="form-text mb-3">Bài hiện ở mục “Bài viết liên quan” của trang dịch vụ, cuối bài có link về dịch vụ.</div>
+          <label class="form-label" for="pTags">Thẻ</label>
+          <input type="text" class="form-control" id="pTags" name="tags" value="{{ tagNames }}" list="tagSuggestions" placeholder="cách nhau bằng dấu phẩy" autocomplete="off">
+          <datalist id="tagSuggestions"></datalist>
+          <div class="form-text">VD: hẹp bao quy đầu, trẻ em. Thẻ chưa có sẽ tự tạo.</div>
+          <div class="mt-2 d-flex flex-wrap gap-1" data-tag-chips></div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Ảnh bìa</h5></div>
+        <div class="card-body">
+          <img src="{{ post.coverImage if post and post.coverImage else '' }}" alt="" class="w-100 cover-preview mb-2{% if not (post and post.coverImage) %} d-none{% endif %}" data-cover-preview>
+          <div class="input-group mb-2">
+            <input type="text" class="form-control" id="pCover" name="coverImage" value="{{ post.coverImage if post else '' }}" placeholder="/uploads/...">
+            <button class="btn btn-outline-primary" type="button" data-upload-to="pCover"><i class="bx bx-upload me-1"></i>Tải ảnh</button>
+          </div>
+          <div class="invalid-feedback" data-error-for="coverImage"></div>
+          <label class="form-label" for="pCoverAlt">Mô tả ảnh (alt)</label>
+          <input type="text" class="form-control" id="pCoverAlt" name="coverAlt" value="{{ post.coverAlt if post else '' }}" maxlength="200" placeholder="Mô tả ngắn nội dung ảnh">
+          <div class="form-text">Tỷ lệ 16:9, rộng ≥ 1200px để đẹp khi chia sẻ Facebook/Zalo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" accept="image/*" class="d-none" data-file-input>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/vendor/npm/tinymce/tinymce.min.js"></script>
+<script src="/admin/js/seo-panel.js?v={{ assetVersion }}"></script>
+<script src="/admin/js/post-editor.js?v={{ assetVersion }}"></script>
+{% endblock %}

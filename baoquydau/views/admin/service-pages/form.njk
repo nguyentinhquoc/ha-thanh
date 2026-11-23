@@ -1,0 +1,212 @@
+{% extends "layouts/admin.njk" %}
+
+{% macro linesField(id, name, label, value, maxLines, help, rows=6, placeholder='') %}
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-end">
+    <label class="form-label" for="{{ id }}">{{ label }}</label>
+    <span class="small text-muted" data-lines-for="{{ id }}"></span>
+  </div>
+  <textarea class="form-control font-monospace small" id="{{ id }}" name="{{ name }}" rows="{{ rows }}" data-lines="{{ maxLines }}" placeholder="{{ placeholder }}">{{ value or '' }}</textarea>
+  <div class="invalid-feedback" data-error-for="{{ name }}"></div>
+  <div class="form-text">{{ help | safe }}</div>
+</div>
+{% endmacro %}
+
+{% block styles %}<link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.css">{% endblock %}
+
+{% block content %}
+<form id="serviceForm" data-api="{{ '/api/admin/service-pages/' + page.id if page else '/api/admin/service-pages' }}" data-method="{{ 'PUT' if page else 'POST' }}" data-custom novalidate>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <a href="/admin/trang-dich-vu" class="small"><i class="bx bx-arrow-back"></i> Trang dịch vụ</a>
+      <h4 class="fw-bold mb-0 mt-1">{{ title }}</h4>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if publicUrl and page.isActive %}<a href="{{ publicUrl }}" target="_blank" rel="noopener" class="btn btn-outline-secondary"><i class="bx bx-link-external me-1"></i>Xem trên web</a>{% endif %}
+      <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i>{{ 'Lưu thay đổi' if page else 'Thêm dịch vụ' }}</button>
+    </div>
+  </div>
+  <div class="alert alert-danger d-none" data-form-error></div>
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      {# ───── Phần đầu trang ───── #}
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Thông tin chính</h5></div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="sName">Tên dịch vụ *</label>
+              <input type="text" class="form-control" id="sName" name="name" value="{{ page.name if page else '' }}" maxlength="150" required placeholder="VD: Cắt bao quy đầu">
+              <div class="invalid-feedback" data-error-for="name"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="sSlug">Đường dẫn (slug)</label>
+              <div class="input-group">
+                <span class="input-group-text">/dich-vu/</span>
+                <input type="text" class="form-control" id="sSlug" name="slug" value="{{ page.slug if page else '' }}" maxlength="120" placeholder="tu-dong-tao-tu-ten">
+                <button class="btn btn-outline-secondary" type="button" data-slug-regen title="Tạo lại từ tên"><i class="bx bx-refresh"></i></button>
+              </div>
+              <div class="invalid-feedback" data-error-for="slug"></div>
+              {% if page %}<div class="form-text">Đổi slug: đường dẫn cũ tự chuyển hướng 301 sang đường dẫn mới.</div>{% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="sHeroTitle">Tiêu đề trang (H1) *</label>
+            <input type="text" class="form-control form-control-lg" id="sHeroTitle" name="heroTitle" value="{{ page.heroTitle if page else '' }}" maxlength="200" required placeholder="VD: Cắt bao quy đầu tại Ninh Bình – nhẹ nhàng, kín đáo">
+            <div class="invalid-feedback" data-error-for="heroTitle"></div>
+            <div class="form-text">Nên chứa từ khoá chính và địa phương (Ninh Bình).</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="sHeroLead">Đoạn mở đầu</label>
+            <textarea class="form-control" id="sHeroLead" name="heroLead" rows="3" maxlength="600">{{ page.heroLead if page else '' }}</textarea>
+            <div class="invalid-feedback" data-error-for="heroLead"></div>
+            <div class="form-text">Hiện dưới tiêu đề, trên thẻ dịch vụ ở trang chủ; dùng làm meta description nếu để trống ô SEO.</div>
+          </div>
+          <label class="form-label" for="sContent">Bài viết chính *</label>
+          <textarea id="sContent" name="content" rows="20">{{ page.content if page else '' }}</textarea>
+          <div class="invalid-feedback" data-error-for="content"></div>
+          <div class="form-text">Dùng <strong>Heading 2</strong> cho các mục (từ 3 mục trở lên trang tự tạo mục lục). Ảnh phải có mô tả (alt). Nên có link tới dịch vụ khác, bảng giá.</div>
+        </div>
+      </div>
+
+      {# ───── Các khối trên trang ───── #}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="card-title m-0">Các khối trên trang</h5>
+          <small class="text-muted">Mỗi dòng 1 mục. Dùng dấu <code>|</code> để tách tiêu đề và mô tả. Để trống = ẩn khối đó.</small>
+        </div>
+        <div class="card-body">
+          {{ linesField('sHighlights', 'highlights', 'Điểm nổi bật (thẻ dưới phần đầu trang)', page.highlights if page, 12,
+            'Mỗi dòng: <code>Tiêu đề | mô tả</code>. Nên có 3–4 dòng.', 5, 'Bác sĩ chuyên khoa | Trực tiếp thăm khám và thực hiện') }}
+          {{ linesField('sSigns', 'signs', 'Dấu hiệu / khi nào nên khám (checklist tự đánh dấu)', page.signs if page, 20,
+            'Mỗi dòng 1 dấu hiệu. Người xem đánh dấu, trang gợi ý đi khám. Nên có 5–7 dòng.', 7) }}
+          {{ linesField('sSteps', 'steps', 'Quy trình (timeline)', page.steps if page, 12,
+            'Mỗi dòng: <code>Tên bước | mô tả</code>. Thứ tự dòng = thứ tự bước.', 5, 'Thăm khám & tư vấn | Bác sĩ kiểm tra, báo chi phí trước') }}
+          {{ linesField('sPrices', 'priceItems', 'Bảng giá tham khảo', page.priceItems if page, 12,
+            'Mỗi dòng: <code>Gói | Giá | mô tả</code>. Giá để trống = “Liên hệ”. Bảng giá cũng hiện ở trang <a href="/chi-phi" target="_blank">/chi-phi</a>.', 4, 'Người lớn | 1.500.000đ | Đã gồm thuốc và tái khám') }}
+          {{ linesField('sConcerns', 'concerns', 'Lựa chọn “Vấn đề cần tư vấn” trong form đặt lịch', page.concerns if page, 12,
+            'Mỗi dòng 1 lựa chọn. Form tự thêm “Tư vấn chung” và “Vấn đề khác”.', 4) }}
+        </div>
+      </div>
+
+      {# ───── SEO ───── #}
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title m-0"><i class="bx bx-search-alt me-1"></i>Tối ưu SEO</h5>
+          <span class="badge bg-label-secondary" data-seo-score>—</span>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="sKeyword">Từ khoá chính</label>
+            <input type="text" class="form-control" id="sKeyword" name="focusKeyword" value="{{ page.focusKeyword if page else '' }}" maxlength="100" placeholder="VD: cắt bao quy đầu ninh bình">
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between"><label class="form-label" for="sSeoTitle">SEO title</label><small class="char-count" data-count-for="sSeoTitle" data-min="30" data-max="60"></small></div>
+            <input type="text" class="form-control" id="sSeoTitle" name="seoTitle" value="{{ page.seoTitle if page else '' }}" maxlength="150" placeholder="Để trống = tên dịch vụ + Ninh Bình + tên phòng khám">
+            <div class="invalid-feedback" data-error-for="seoTitle"></div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between"><label class="form-label" for="sSeoDesc">Meta description</label><small class="char-count" data-count-for="sSeoDesc" data-min="120" data-max="160"></small></div>
+            <textarea class="form-control" id="sSeoDesc" name="seoDescription" rows="2" maxlength="300" placeholder="Để trống = dùng đoạn mở đầu">{{ page.seoDescription if page else '' }}</textarea>
+          </div>
+          <label class="form-label">Xem trước trên Google</label>
+          <div class="serp-preview mb-3">
+            <div class="serp-url">{{ appUrl | replace('https://', '') | replace('http://', '') }} › dich-vu › <span data-serp-slug></span></div>
+            <div class="serp-title" data-serp-title></div>
+            <div class="serp-desc" data-serp-desc></div>
+          </div>
+          <ul class="seo-checklist ps-0 small mb-3" data-seo-checklist></ul>
+
+          <a class="small" data-bs-toggle="collapse" href="#seoAdvanced" role="button" aria-expanded="false">Nâng cao (loại dịch vụ, ảnh chia sẻ, noindex) <i class="bx bx-chevron-down"></i></a>
+          <div class="collapse mt-3" id="seoAdvanced">
+            <div class="mb-3">
+              <label class="form-label" for="sSchema">Loại dịch vụ (dữ liệu có cấu trúc cho Google)</label>
+              <select class="form-select" id="sSchema" name="schemaType">
+                <option value="MedicalProcedure"{% if not page or page.schemaType == 'MedicalProcedure' %} selected{% endif %}>Thủ thuật / phẫu thuật (MedicalProcedure)</option>
+                <option value="MedicalTherapy"{% if page and page.schemaType == 'MedicalTherapy' %} selected{% endif %}>Trị liệu (MedicalTherapy)</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="sOg">Ảnh chia sẻ mạng xã hội (OG image)</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="sOg" name="ogImage" value="{{ page.ogImage if page else '' }}" placeholder="Để trống = dùng ảnh bìa">
+                <button class="btn btn-outline-secondary" type="button" data-upload-to="sOg" aria-label="Tải ảnh"><i class="bx bx-upload"></i></button>
+              </div>
+              <div class="invalid-feedback" data-error-for="ogImage"></div>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="sNoindex" name="noindex"{% if page and page.noindex %} checked{% endif %}>
+              <label class="form-check-label" for="sNoindex">Không cho Google index trang này (noindex)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Hiển thị</h5></div>
+        <div class="card-body">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="sActive" name="isActive"{% if not page or page.isActive %} checked{% endif %}>
+            <label class="form-check-label" for="sActive">Hiển thị trên website</label>
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="sHome" name="showOnHome"{% if not page or page.showOnHome %} checked{% endif %}>
+            <label class="form-check-label" for="sHome">Hiện ở trang chủ</label>
+          </div>
+          <label class="form-label" for="sMenuLabel">Tên trên menu</label>
+          <input type="text" class="form-control mb-3" id="sMenuLabel" name="menuLabel" value="{{ page.menuLabel if page else '' }}" maxlength="60" placeholder="Để trống = tên dịch vụ">
+          <label class="form-label" for="sIcon">Icon</label>
+          <div class="input-group mb-3">
+            <span class="input-group-text"><i class="bi {{ page.icon if page else 'bi-heart-pulse' }}" data-icon-preview></i></span>
+            <select class="form-select" id="sIcon" name="icon">
+              {% for key, label in icons %}<option value="{{ key }}"{% if (page.icon if page else 'bi-heart-pulse') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <label class="form-label" for="sHotline">Hotline riêng</label>
+          <input type="tel" class="form-control mb-1" id="sHotline" name="hotline" value="{{ page.hotline if page else '' }}" maxlength="15" placeholder="Để trống = {{ site.hotlineText }}">
+          <div class="invalid-feedback" data-error-for="hotline"></div>
+          <div class="form-text">Hiện ở nút gọi của trang dịch vụ này.</div>
+          {% if page %}<p class="small text-muted mt-3 mb-0">Cập nhật: {{ page.updatedAt | vnDate }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="card-title m-0">Ảnh đầu trang</h5></div>
+        <div class="card-body">
+          <img src="{{ page.coverImage if page and page.coverImage else '' }}" alt="" class="w-100 cover-preview mb-2{% if not (page and page.coverImage) %} d-none{% endif %}" data-cover-preview>
+          <div class="input-group mb-2">
+            <input type="text" class="form-control" id="sCover" name="coverImage" value="{{ page.coverImage if page else '' }}" placeholder="/uploads/...">
+            <button class="btn btn-outline-primary" type="button" data-upload-to="sCover"><i class="bx bx-upload me-1"></i>Tải ảnh</button>
+          </div>
+          <div class="invalid-feedback" data-error-for="coverImage"></div>
+          <label class="form-label" for="sCoverAlt">Mô tả ảnh (alt)</label>
+          <input type="text" class="form-control" id="sCoverAlt" name="coverAlt" value="{{ page.coverAlt if page else '' }}" maxlength="255" placeholder="Mô tả ngắn nội dung ảnh">
+          <div class="invalid-feedback" data-error-for="coverAlt"></div>
+          <div class="form-text">Để trống = dùng ảnh đội ngũ bác sĩ. Tỷ lệ khoảng 16:10, rộng ≥ 1000px.</div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body small">
+          <p class="fw-semibold mb-2"><i class="bx bx-info-circle me-1"></i>Nội dung liên quan</p>
+          <ul class="ps-3 mb-0">
+            <li>Câu hỏi thường gặp: chọn dịch vụ khi thêm/sửa ở <a href="/admin/hoi-dap{% if page %}?service={{ page.id }}{% endif %}">Hỏi đáp (FAQ)</a>.</li>
+            <li>Bài viết liên quan: chọn “Dịch vụ liên quan” khi viết <a href="/admin/bai-viet">bài viết</a>.</li>
+            <li>Nội dung y tế cần đúng phạm vi giấy phép của phòng khám.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" accept="image/*" class="d-none" data-file-input>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/vendor/npm/tinymce/tinymce.min.js"></script>
+<script src="/admin/js/seo-panel.js?v={{ assetVersion }}"></script>
+<script src="/admin/js/service-editor.js?v={{ assetVersion }}"></script>
+{% endblock %}

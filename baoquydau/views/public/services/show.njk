@@ -1,0 +1,207 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import faqSection, postCard, serviceCards, knowledgeLinks, priceTable %}
+
+{% block content %}
+{# ---------- Hero ---------- #}
+<section class="service-hero section">
+  <div class="container" data-aos="fade-up">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-7">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            {% for crumb in crumbs %}
+              {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ crumb.name }}</li>
+              {% else %}<li class="breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.name }}</a></li>{% endif %}
+            {% endfor %}
+          </ol>
+        </nav>
+        <span class="service-hero-badge"><i class="bi {{ service.icon }}"></i> {{ service.name }}</span>
+        <h1>{{ service.heroTitle }}</h1>
+        {% if service.heroLead %}<p class="service-hero-lead">{{ service.heroLead }}</p>{% endif %}
+        <div class="hero-buttons">
+          <a href="#dat-lich" class="btn btn-primary"><i class="bi bi-calendar2-check"></i> Đặt lịch tư vấn</a>
+          <a href="tel:{{ hotline }}" class="btn btn-call"><i class="bi bi-telephone-fill"></i> {{ hotlineText }}</a>
+        </div>
+        <ul class="service-hero-trust">
+          <li><i class="bi bi-person-badge"></i> Bác sĩ chuyên khoa trực tiếp khám</li>
+          <li><i class="bi bi-lock"></i> Riêng tư, bảo mật</li>
+          <li><i class="bi bi-receipt"></i> Báo giá trước khi làm</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <figure class="service-hero-image">
+          <img src="{{ service.coverImage or '/assets/img/clinic/doi-ngu-bac-si.webp' }}" alt="{{ service.coverAlt or (service.name + ' tại ' + site.name) }}" width="985" height="610" fetchpriority="high">
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------- Điểm nổi bật ---------- #}
+{% if service.highlightItems.length %}
+<section class="service-highlights section">
+  <div class="container">
+    <div class="row g-4">
+      {% set hlIcons = ['bi-patch-check', 'bi-shield-check', 'bi-lightning-charge', 'bi-heart-pulse', 'bi-stars', 'bi-hand-thumbs-up'] %}
+      {% for item in service.highlightItems %}
+      <div class="col-sm-6 col-lg-{{ 3 if service.highlightItems.length >= 4 else 4 }}" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="highlight-card">
+          <span class="highlight-icon"><i class="bi {{ hlIcons[loop.index0 % hlIcons.length] }}"></i></span>
+          <h2 class="highlight-title">{{ item.title }}</h2>
+          {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Dấu hiệu: checklist tự đánh dấu ---------- #}
+{% if service.signItems.length %}
+<section class="service-signs section light-background" id="dau-hieu">
+  <div class="container">
+    <div class="row g-4 g-lg-5 align-items-center">
+      <div class="col-lg-5" data-aos="fade-up">
+        <h2 class="service-section-title">Bạn có đang gặp những dấu hiệu này?</h2>
+        <p>Đánh dấu các dấu hiệu bạn đang có. Danh sách chỉ giúp bạn tự đối chiếu, không thay thế việc bác sĩ thăm khám trực tiếp.</p>
+        <a href="tel:{{ hotline }}" class="service-inline-call"><i class="bi bi-telephone-fill"></i> Hỏi bác sĩ: {{ hotlineText }}</a>
+      </div>
+      <div class="col-lg-7" data-aos="fade-up" data-aos-delay="150">
+        <div class="sign-checklist" data-sign-checklist>
+          <ul>
+            {% for sign in service.signItems %}
+            <li><label class="sign-item"><input type="checkbox" data-sign> <span>{{ sign }}</span></label></li>
+            {% endfor %}
+          </ul>
+          <div class="sign-result" data-sign-result hidden>
+            <p data-sign-message aria-live="polite"></p>
+            <a href="#dat-lich" class="btn btn-primary btn-sm rounded-pill px-3">Đặt lịch khám</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Quy trình ---------- #}
+{% if service.stepItems.length %}
+<section class="service-steps section" id="quy-trinh">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Quy trình tại Phòng khám Ngoại Hà Thành</h2>
+    <p>Rõ ràng từng bước, bác sĩ giải thích kỹ trước khi thực hiện</p>
+  </div>
+  <div class="container">
+    <ol class="service-timeline">
+      {% for step in service.stepItems %}
+      <li data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}">
+        <span class="step-num" aria-hidden="true">{{ loop.index }}</span>
+        <div class="step-body">
+          <h3>{{ step.title }}</h3>
+          {% if step.text %}<p>{{ step.text }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Bài viết chính + cột liên hệ ---------- #}
+<section class="service-content section light-background" id="thong-tin">
+  <div class="container">
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-8">
+        <article class="post-article">
+          {% if toc.length %}
+          <nav class="post-toc" aria-label="Mục lục">
+            <p class="post-toc-title"><i class="bi bi-list-ul"></i> Nội dung chính</p>
+            <ol>
+              {% for item in toc %}<li class="toc-level-{{ item.level }}"><a href="#{{ item.id }}">{{ item.text }}</a></li>{% endfor %}
+            </ol>
+          </nav>
+          {% endif %}
+          <div class="post-content">{{ html | safe }}</div>
+          <p class="post-disclaimer">Thông tin trên trang chỉ mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ. Hiệu quả điều trị phụ thuộc tình trạng của từng người.</p>
+          <p class="service-updated"><i class="bi bi-arrow-repeat"></i> Cập nhật {{ service.updatedAt | vnDate('DD/MM/YYYY') }}</p>
+        </article>
+      </div>
+      <aside class="col-lg-4">
+        <div class="service-aside">
+          <div class="service-aside-card">
+            <h2>Cần bác sĩ tư vấn riêng?</h2>
+            <p>Gọi hoặc nhắn Zalo, bác sĩ giải đáp kín đáo về tình trạng của bạn.</p>
+            <a href="tel:{{ hotline }}" class="btn btn-light w-100 mb-2"><i class="bi bi-telephone-fill"></i> {{ hotlineText }}</a>
+            <a href="{{ site.zalo }}" target="_blank" rel="noopener" class="btn btn-outline-light w-100 mb-2">Chat Zalo</a>
+            <a href="#dat-lich" class="btn btn-outline-light w-100">Đặt lịch khám</a>
+            <ul class="service-aside-info">
+              <li><i class="bi bi-geo-alt"></i> {{ site.address }}</li>
+              {% for line in site.hours %}<li><i class="bi bi-clock"></i> {{ line }}</li>{% endfor %}
+            </ul>
+          </div>
+          {% if service.priceList.length %}
+          <a href="#chi-phi" class="service-aside-link"><i class="bi bi-tags"></i> Xem bảng giá tham khảo</a>
+          {% endif %}
+          {% if faqs.length %}
+          <a href="#faq" class="service-aside-link"><i class="bi bi-question-circle"></i> Câu hỏi thường gặp</a>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{# ---------- Bảng giá ---------- #}
+{% if service.priceList.length %}
+<section class="service-prices section" id="chi-phi">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Bảng giá tham khảo</h2>
+    <p>Chi phí phụ thuộc tình trạng thực tế. Bác sĩ báo giá rõ ràng sau khi thăm khám, không phát sinh ngoài báo giá.</p>
+  </div>
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    {{ priceTable(service.priceList) }}
+    <div class="text-center mt-4">
+      <a href="#dat-lich" class="btn btn-primary rounded-pill px-4">Nhận báo giá cho trường hợp của bạn</a>
+      <a href="/chi-phi" class="btn btn-link">Bảng giá tất cả dịch vụ</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Trang con (cắt bao quy đầu) ---------- #}
+{% if subpages.length %}{{ knowledgeLinks() }}{% endif %}
+
+{{ faqSection(faqs, 'Câu hỏi thường gặp', true, 'faq', service.name | lower, extraClass='light-background' if not subpages.length else '') }}
+
+{# ---------- Bài viết liên quan ---------- #}
+{% if related.length %}
+<section class="latest-posts section" id="bai-viet">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Bài viết liên quan</h2>
+    <p>Kiến thức về {{ service.name | lower }} do bác sĩ biên soạn</p>
+  </div>
+  <div class="container">
+    <div class="row g-4">
+      {% for post in related %}
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">{{ postCard(post) }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/public/sections/contact.njk" %}
+
+{# ---------- Dịch vụ khác ---------- #}
+{% if otherServices.length %}
+<section class="services-other section">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Dịch vụ khác tại Hà Thành</h2>
+  </div>
+  <div class="container">
+    {{ serviceCards(otherServices) }}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

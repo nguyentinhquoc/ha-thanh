@@ -1,0 +1,124 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusBadge, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <a href="/admin/khach-hang" class="small"><i class="bx bx-arrow-back"></i> Khách hàng</a>
+    <h4 class="fw-bold mb-1 mt-1">{{ customer.fullName }}</h4>
+    <p class="text-muted mb-0"><a href="tel:{{ customer.phone }}">{{ customer.phone | phone }}</a> · khách từ {{ customer.createdAt | vnDate('DD/MM/YYYY') }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="tel:{{ customer.phone }}" class="btn btn-success"><i class="bx bx-phone-call me-1"></i>Gọi</a>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#walkInModal" data-prefill-phone="{{ customer.phone }}" data-prefill-name="{{ customer.fullName }}">
+      <i class="bx bx-plus me-1"></i>Lượt khám mới
+    </button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row text-center g-2 mb-3">
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="text-muted d-block">Lượt khám</small><strong>{{ customer.visits.length }}</strong></div></div>
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="text-muted d-block">Đã chi</small><strong class="text-success">{{ customer.summary.paid | money }}</strong></div></div>
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="text-muted d-block">Còn nợ</small><strong class="{{ 'text-danger' if customer.summary.due else '' }}">{{ customer.summary.due | money }}</strong></div></div>
+        </div>
+        <form class="row g-3" data-api="/api/admin/customers/{{ customer.id }}" data-method="PUT" id="customerForm">
+          <div class="col-12">
+            <label class="form-label" for="cName">Họ tên</label>
+            <input type="text" class="form-control" id="cName" name="fullName" value="{{ customer.fullName }}" required>
+          </div>
+          <div class="col-7">
+            <label class="form-label" for="cPhone">Số điện thoại</label>
+            <input type="tel" class="form-control" id="cPhone" name="phone" value="{{ customer.phone }}" required>
+            <div class="invalid-feedback" data-error-for="phone"></div>
+          </div>
+          <div class="col-5">
+            <label class="form-label" for="cBirth">Năm sinh</label>
+            <input type="number" class="form-control" id="cBirth" name="birthYear" value="{{ customer.birthYear or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="cAddress">Địa chỉ</label>
+            <input type="text" class="form-control" id="cAddress" name="address" value="{{ customer.address or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="cNote">Ghi chú</label>
+            <textarea class="form-control" id="cNote" name="note" rows="3">{{ customer.note or '' }}</textarea>
+          </div>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bx bx-save me-1"></i>Lưu</button>
+            {% if me.role == 'ADMIN' %}
+            <button class="btn btn-outline-warning d-none" type="button" data-merge-btn data-confirm-ok="Gộp hồ sơ" data-success="redirect-id:/admin/khach-hang/">
+              <i class="bx bx-git-merge me-1"></i>Gộp vào khách trùng SĐT
+            </button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h5 class="card-title m-0">Lịch sử khám</h5></div>
+      <div class="table-responsive text-nowrap">
+        {% if customer.visits.length %}
+        <table class="table table-hover">
+          <thead><tr><th>Mã</th><th>Ngày khám</th><th>Vấn đề / dịch vụ</th><th>Trạng thái</th><th class="text-end">Tổng</th><th class="text-end">Đã thu</th></tr></thead>
+          <tbody>
+            {% for v in customer.visits %}
+            <tr>
+              <td><a href="/admin/lich-hen/{{ v.id }}" class="fw-semibold">{{ v.code }}</a><br><small class="text-muted">{{ v.source | sourceLabel }}</small></td>
+              <td>{{ v.visitDate | dateOnly }}</td>
+              <td class="cell-truncate">{{ v.concern or '' }}{% if v.items.length %}<br><small class="text-muted">{% for i in v.items %}{{ i.name }}{% if not loop.last %}, {% endif %}{% endfor %}</small>{% endif %}</td>
+              <td>{{ statusBadge(v.status) }}</td>
+              <td class="text-end">{{ v.totals.total | money }}</td>
+              <td class="text-end text-success">{{ v.totals.paid | money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}{{ empty('Chưa có lượt khám') }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ cspNonce }}">
+(function () {
+  // Lưu bị trùng SĐT với khách khác → hiện nút gộp hồ sơ
+  var form = document.getElementById('customerForm');
+  var mergeBtn = document.querySelector('[data-merge-btn]');
+  form.dataset.custom = '';
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    try {
+      await AdminApi.submitForm(form);
+    } catch (error) {
+      if (mergeBtn && error.data && error.data.duplicateId) {
+        mergeBtn.classList.remove('d-none');
+        mergeBtn.dataset.action = '/api/admin/customers/{{ customer.id }}/merge';
+        mergeBtn.dataset.body = JSON.stringify({ targetId: error.data.duplicateId });
+        mergeBtn.dataset.confirm = 'Chuyển toàn bộ lượt khám của hồ sơ này sang khách đang dùng SĐT đó rồi xoá hồ sơ này?';
+      }
+    }
+  });
+
+  // Nút "Lượt khám mới": điền sẵn SĐT + tên vào modal khách vãng lai
+  document.querySelectorAll('[data-prefill-phone]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = document.getElementById('walkInForm');
+      setTimeout(function () {
+        f.phone.value = btn.dataset.prefillPhone;
+        f.fullName.value = btn.dataset.prefillName;
+        f.phone.dispatchEvent(new Event('input'));
+      }, 50);
+    });
+  });
+})();
+</script>
+{% endblock %}

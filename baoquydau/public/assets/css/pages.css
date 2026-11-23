@@ -1,0 +1,409 @@
+/**
+ * Giao diện các trang con (tách từ landing page): tiêu đề trang, breadcrumb, blog, phân trang, thẻ kiến thức.
+ * Dùng chung biến màu của main.css.
+ */
+
+/* ───────── Tiêu đề trang con ───────── */
+.page-hero {
+  padding: 140px 0 48px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color), transparent 93%) 0%, color-mix(in srgb, var(--accent-color), transparent 98%) 60%, transparent 100%);
+  position: relative;
+}
+
+.page-hero h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 .75rem;
+  color: var(--heading-color);
+}
+
+.page-hero-lead {
+  font-size: 1.05rem;
+  max-width: 760px;
+  margin: 0;
+  color: color-mix(in srgb, var(--default-color), transparent 15%);
+}
+
+.page-hero .breadcrumb {
+  margin-bottom: 1rem;
+  font-size: .9rem;
+  --bs-breadcrumb-divider-color: color-mix(in srgb, var(--default-color), transparent 50%);
+}
+
+.page-hero .breadcrumb a { color: var(--accent-color); }
+.page-hero .breadcrumb-item.active { color: color-mix(in srgb, var(--default-color), transparent 35%); }
+
+@media (max-width: 1199px) {
+  .page-hero { padding-top: 110px; }
+}
+
+.error-page { padding-bottom: 100px; }
+.error-page .error-code { font-size: 5rem; font-weight: 800; color: var(--accent-color); line-height: 1; margin-bottom: .5rem; }
+
+/* Ô bẫy bot trong form đặt lịch */
+.hp-field { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* ───────── Thẻ dẫn sang trang kiến thức ───────── */
+.knowledge-card {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  height: 100%;
+  padding: 1.6rem 1.4rem;
+  border-radius: 18px;
+  background: var(--surface-color);
+  box-shadow: 0 6px 24px rgba(13, 43, 78, .07);
+  color: var(--default-color);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.knowledge-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(13, 43, 78, .12); color: var(--default-color); }
+.knowledge-card > i { font-size: 2rem; color: var(--accent-color); }
+.knowledge-card h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+.knowledge-card span { margin-top: auto; font-weight: 600; color: var(--accent-color); font-size: .92rem; }
+
+/* ───────── Thẻ bài viết ───────── */
+.post-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-color);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(13, 43, 78, .07);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.post-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(13, 43, 78, .12); }
+
+.post-card-thumb { display: block; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--accent-color), transparent 92%); overflow: hidden; }
+.post-card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.post-card:hover .post-card-thumb img { transform: scale(1.04); }
+.post-card-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 2.6rem; color: var(--accent-color); }
+
+.post-card-body { display: flex; flex-direction: column; gap: .5rem; padding: 1.2rem 1.3rem 1.3rem; flex: 1; }
+
+.post-card-cat {
+  align-self: flex-start;
+  display: inline-block;
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--brand-green);
+  background: color-mix(in srgb, var(--brand-green), transparent 90%);
+  padding: .2rem .6rem;
+  border-radius: 999px;
+}
+
+.post-card-title { font-size: 1.12rem; font-weight: 700; line-height: 1.4; margin: 0; }
+.post-card-title a { color: var(--heading-color); }
+.post-card-title a:hover { color: var(--accent-color); }
+.post-card-excerpt { font-size: .95rem; margin: 0; color: color-mix(in srgb, var(--default-color), transparent 20%); }
+.post-card-meta { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: auto; font-size: .84rem; color: color-mix(in srgb, var(--default-color), transparent 40%); }
+.post-card-meta i { margin-right: .2rem; }
+
+/* ───────── Danh sách blog + sidebar ───────── */
+.blog-empty { text-align: center; padding: 3rem 1rem; color: color-mix(in srgb, var(--default-color), transparent 40%); }
+.blog-empty i { font-size: 3rem; display: block; margin-bottom: .5rem; }
+
+.blog-sidebar { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 1.25rem; }
+.sidebar-box { background: var(--surface-color); border-radius: 18px; padding: 1.3rem; box-shadow: 0 6px 24px rgba(13, 43, 78, .06); }
+.sidebar-title { font-size: 1.05rem; font-weight: 700; margin-bottom: .9rem; }
+
+.sidebar-search { display: flex; border: 1px solid color-mix(in srgb, var(--default-color), transparent 85%); border-radius: 999px; overflow: hidden; }
+.sidebar-search input { flex: 1; border: 0; padding: .6rem 1rem; outline: none; min-width: 0; background: transparent; }
+.sidebar-search button { border: 0; background: var(--accent-color); color: #fff; padding: 0 1.1rem; }
+
+.sidebar-categories { list-style: none; margin: 0; padding: 0; }
+.sidebar-categories li + li { border-top: 1px dashed color-mix(in srgb, var(--default-color), transparent 88%); }
+.sidebar-categories a { display: flex; justify-content: space-between; padding: .55rem 0; color: var(--default-color); }
+.sidebar-categories a:hover, .sidebar-categories a.active { color: var(--accent-color); font-weight: 600; }
+.sidebar-categories span { font-size: .85rem; color: color-mix(in srgb, var(--default-color), transparent 45%); }
+
+.sidebar-tags, .post-tags { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.sidebar-tags a, .post-tags a {
+  font-size: .85rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-color), transparent 92%);
+  color: var(--accent-color);
+}
+.sidebar-tags a:hover, .sidebar-tags a.active, .post-tags a:hover { background: var(--accent-color); color: #fff; }
+
+.sidebar-cta { background: linear-gradient(135deg, var(--accent-color), #0d47a1); color: #fff; }
+.sidebar-cta h3 { color: #fff; font-size: 1.1rem; font-weight: 700; }
+.sidebar-cta p { font-size: .92rem; opacity: .9; }
+.sidebar-cta .btn-light { color: var(--hot-color); font-weight: 700; }
+
+@media (max-width: 991px) {
+  .blog-sidebar { position: static; }
+}
+
+/* ───────── Phân trang ───────── */
+.blog-pagination { margin-top: 2.5rem; }
+.blog-pagination ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.blog-pagination a, .blog-pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 .75rem;
+  border-radius: 12px;
+  background: var(--surface-color);
+  box-shadow: 0 2px 10px rgba(13, 43, 78, .08);
+  color: var(--default-color);
+  font-weight: 600;
+}
+.blog-pagination a:hover { color: var(--accent-color); }
+.blog-pagination span.active { background: var(--accent-color); color: #fff; }
+
+/* ───────── Chi tiết bài viết ───────── */
+.post-hero { padding-bottom: 36px; }
+.post-hero h1 { max-width: 900px; margin-top: .6rem; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 1.1rem; font-size: .9rem; color: color-mix(in srgb, var(--default-color), transparent 35%); }
+.post-meta i { margin-right: .25rem; color: var(--accent-color); }
+
+.post-detail { padding-top: 30px; }
+.post-article { background: var(--surface-color); border-radius: 20px; padding: clamp(1.2rem, .8rem + 2vw, 2.4rem); box-shadow: 0 6px 24px rgba(13, 43, 78, .06); }
+.post-cover { margin: 0 0 1.5rem; border-radius: 16px; overflow: hidden; }
+.post-cover img { width: 100%; height: auto; display: block; }
+.post-lead { font-size: 1.12rem; font-weight: 500; color: var(--heading-color); border-left: 4px solid var(--accent-color); padding-left: 1rem; margin-bottom: 1.5rem; }
+
+.post-toc { background: color-mix(in srgb, var(--accent-color), transparent 94%); border-radius: 14px; padding: 1rem 1.3rem; margin-bottom: 1.8rem; }
+.post-toc-title { font-weight: 700; margin-bottom: .5rem; color: var(--heading-color); }
+.post-toc ol { margin: 0; padding-left: 1.2rem; }
+.post-toc li { margin: .25rem 0; }
+.post-toc .toc-level-3 { margin-left: 1rem; list-style: circle; font-size: .95rem; }
+
+.post-content { font-size: 1.05rem; line-height: 1.8; }
+.post-content h2 { font-size: 1.5rem; font-weight: 700; margin: 2rem 0 .9rem; scroll-margin-top: 100px; }
+.post-content h3 { font-size: 1.22rem; font-weight: 700; margin: 1.6rem 0 .7rem; scroll-margin-top: 100px; }
+.post-content img { max-width: 100%; height: auto; border-radius: 12px; }
+.post-content figure { margin: 1.5rem 0; }
+.post-content figcaption { font-size: .88rem; text-align: center; color: color-mix(in srgb, var(--default-color), transparent 40%); margin-top: .4rem; }
+.post-content blockquote { border-left: 4px solid var(--brand-green); background: color-mix(in srgb, var(--brand-green), transparent 94%); padding: .9rem 1.2rem; border-radius: 0 12px 12px 0; margin: 1.5rem 0; }
+.post-content table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .95rem; display: block; overflow-x: auto; }
+.post-content th, .post-content td { border: 1px solid color-mix(in srgb, var(--default-color), transparent 85%); padding: .55rem .75rem; }
+.post-content th { background: color-mix(in srgb, var(--accent-color), transparent 92%); }
+.post-content iframe { max-width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: 12px; }
+.post-content a { text-decoration: underline; text-underline-offset: 3px; }
+
+.post-tags { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px dashed color-mix(in srgb, var(--default-color), transparent 85%); }
+.post-tags > i { color: var(--accent-color); margin-right: .2rem; }
+
+.post-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-color), #0d47a1);
+  color: #fff;
+}
+.post-cta h2 { color: #fff; font-size: 1.25rem; margin: 0 0 .3rem; }
+.post-cta p { margin: 0; opacity: .9; font-size: .95rem; }
+.post-cta-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.post-cta .btn-light { color: var(--hot-color); font-weight: 700; }
+
+.post-disclaimer { margin: 1.2rem 0 0; font-size: .85rem; font-style: italic; color: color-mix(in srgb, var(--default-color), transparent 45%); }
+
+.related-posts { margin-top: 2.5rem; }
+.related-posts h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.2rem; }
+
+/* ───────── Dịch vụ: viên dịch vụ ở hero trang chủ ───────── */
+.hero-service-pills { list-style: none; padding: 0; margin: 0 0 1.6rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.hero-service-pills a {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .4rem .85rem; border-radius: 50px;
+  background: var(--surface-color); border: 1px solid color-mix(in srgb, var(--accent-color), transparent 80%);
+  color: var(--heading-color); font-size: .9rem; font-weight: 500;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.hero-service-pills a i { color: var(--accent-color); }
+.hero-service-pills a:hover { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
+.hero-service-pills a:hover i { color: #fff; }
+
+/* ───────── Thẻ dịch vụ ───────── */
+.service-card {
+  display: flex; flex-direction: column; gap: .7rem; height: 100%;
+  padding: 1.7rem 1.5rem; border-radius: 20px;
+  background: var(--surface-color); color: var(--default-color);
+  box-shadow: 0 6px 24px rgba(13, 43, 78, .07);
+  border: 1px solid transparent;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.service-card:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(13, 43, 78, .12); border-color: color-mix(in srgb, var(--accent-color), transparent 75%); color: var(--default-color); }
+.service-card-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 56px; height: 56px; border-radius: 16px;
+  background: color-mix(in srgb, var(--accent-color), transparent 90%); color: var(--accent-color); font-size: 1.6rem;
+}
+.service-card-title { font-size: 1.2rem; font-weight: 700; margin: 0; color: var(--heading-color); }
+.service-card p { margin: 0; font-size: .95rem; color: color-mix(in srgb, var(--default-color), transparent 15%); }
+.service-card-more { margin-top: auto; font-weight: 600; font-size: .92rem; color: var(--accent-color); }
+
+/* ───────── Trang dịch vụ: hero ───────── */
+.service-hero {
+  padding: 130px 0 56px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color), transparent 92%) 0%, color-mix(in srgb, var(--accent-color), transparent 98%) 60%, transparent 100%);
+}
+.service-hero .breadcrumb { margin-bottom: 1rem; font-size: .9rem; }
+.service-hero .breadcrumb a { color: var(--accent-color); }
+.service-hero-badge {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .95rem; border-radius: 50px;
+  background: color-mix(in srgb, var(--accent-color), transparent 90%); color: var(--accent-color); font-weight: 600; font-size: .92rem;
+}
+.service-hero h1 { font-size: clamp(1.8rem, 1.1rem + 2.4vw, 2.8rem); font-weight: 800; line-height: 1.22; margin: 1rem 0 .9rem; color: var(--heading-color); }
+.service-hero-lead { font-size: 1.08rem; margin-bottom: 1.5rem; color: color-mix(in srgb, var(--default-color), transparent 10%); }
+.service-hero .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.service-hero .btn-primary { background: var(--accent-color); border-color: var(--accent-color); padding: .75rem 1.9rem; border-radius: 50px; font-weight: 600; }
+.service-hero .btn-primary:hover { background: color-mix(in srgb, var(--accent-color), black 20%); border-color: color-mix(in srgb, var(--accent-color), black 20%); }
+.service-hero .btn-call {
+  display: inline-flex; align-items: center; gap: 8px; padding: .75rem 1.6rem; border-radius: 50px;
+  border: 2px solid var(--hot-color); color: var(--hot-color); font-weight: 700; transition: all .3s;
+}
+.service-hero .btn-call:hover { background: var(--hot-color); color: #fff; }
+.service-hero-trust { list-style: none; padding: 0; margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; font-size: .92rem; color: color-mix(in srgb, var(--default-color), transparent 20%); }
+.service-hero-trust i { color: var(--brand-green); margin-right: .3rem; }
+.service-hero-image { margin: 0; }
+.service-hero-image img { width: 100%; height: auto; aspect-ratio: 985 / 610; object-fit: cover; border-radius: 24px; box-shadow: 0 20px 50px rgba(13, 43, 78, .18); }
+@media (max-width: 1199px) { .service-hero { padding-top: 105px; } }
+
+/* ───────── Trang dịch vụ: điểm nổi bật ───────── */
+.service-highlights { padding-top: 50px; }
+.highlight-card { height: 100%; padding: 1.5rem 1.3rem; border-radius: 18px; background: var(--surface-color); box-shadow: 0 6px 24px rgba(13, 43, 78, .07); }
+.highlight-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--brand-green), transparent 88%); color: var(--brand-green); font-size: 1.35rem; margin-bottom: .9rem; }
+.highlight-title { font-size: 1.08rem; font-weight: 700; margin: 0 0 .4rem; }
+.highlight-card p { margin: 0; font-size: .94rem; color: color-mix(in srgb, var(--default-color), transparent 15%); }
+
+/* ───────── Trang dịch vụ: checklist dấu hiệu ───────── */
+.service-section-title { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); font-weight: 800; margin-bottom: .9rem; }
+.service-inline-call { display: inline-flex; align-items: center; gap: .5rem; margin-top: .4rem; font-weight: 700; color: var(--hot-color); }
+.sign-checklist { background: var(--surface-color); border-radius: 20px; padding: clamp(1rem, .6rem + 1.5vw, 1.8rem); box-shadow: 0 6px 24px rgba(13, 43, 78, .07); }
+.sign-checklist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.sign-item { display: flex; align-items: flex-start; gap: .75rem; width: 100%; padding: .75rem .9rem; border-radius: 12px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--default-color), transparent 88%); transition: background .2s, border-color .2s; }
+.sign-item:hover { border-color: color-mix(in srgb, var(--accent-color), transparent 60%); }
+.sign-item input { flex-shrink: 0; width: 1.2rem; height: 1.2rem; margin-top: .15rem; accent-color: var(--accent-color); }
+.sign-item:has(input:checked) { background: color-mix(in srgb, var(--accent-color), transparent 93%); border-color: color-mix(in srgb, var(--accent-color), transparent 55%); }
+.sign-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: 1rem; padding: .9rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--brand-green), transparent 90%); }
+.sign-result[hidden] { display: none; }
+.sign-result p { margin: 0; font-weight: 600; color: var(--heading-color); flex: 1 1 240px; }
+.sign-result.is-warning { background: color-mix(in srgb, var(--hot-color), transparent 90%); }
+
+/* ───────── Trang dịch vụ: quy trình ───────── */
+.service-timeline { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; position: relative; }
+.service-timeline::before { content: ""; position: absolute; left: 23px; top: 10px; bottom: 10px; width: 2px; background: color-mix(in srgb, var(--accent-color), transparent 80%); }
+.service-timeline li { position: relative; display: flex; gap: 1.1rem; padding-bottom: 1.4rem; }
+.service-timeline li:last-child { padding-bottom: 0; }
+.step-num { position: relative; z-index: 1; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-color); color: #fff; font-weight: 800; font-size: 1.1rem; box-shadow: 0 0 0 6px var(--background-color); }
+.step-body { flex: 1; background: var(--surface-color); border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 4px 18px rgba(13, 43, 78, .07); }
+.step-body h3 { font-size: 1.08rem; font-weight: 700; margin: 0 0 .3rem; }
+.step-body p { margin: 0; font-size: .95rem; color: color-mix(in srgb, var(--default-color), transparent 15%); }
+
+/* ───────── Trang dịch vụ: cột liên hệ cạnh bài viết ───────── */
+.service-aside { position: sticky; top: 100px; display: grid; gap: .8rem; }
+.service-aside-card { padding: 1.5rem; border-radius: 20px; background: linear-gradient(135deg, var(--accent-color), #0d47a1); color: #fff; }
+.service-aside-card h2 { color: #fff; font-size: 1.2rem; font-weight: 700; margin: 0 0 .4rem; }
+.service-aside-card > p { font-size: .93rem; opacity: .92; }
+.service-aside-card .btn-light { color: var(--hot-color); font-weight: 700; }
+.service-aside-info { list-style: none; margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px solid rgba(255, 255, 255, .25); font-size: .88rem; display: grid; gap: .4rem; }
+.service-aside-info i { margin-right: .35rem; }
+.service-aside-link { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem; border-radius: 14px; background: var(--surface-color); box-shadow: 0 4px 16px rgba(13, 43, 78, .06); font-weight: 600; color: var(--heading-color); }
+.service-aside-link i { color: var(--accent-color); }
+.service-aside-link:hover { color: var(--accent-color); }
+.service-updated { margin: .6rem 0 0; font-size: .82rem; color: color-mix(in srgb, var(--default-color), transparent 45%); }
+@media (max-width: 991px) { .service-aside { position: static; } }
+
+/* ───────── Bảng giá ───────── */
+.price-table { max-width: 860px; margin: 0 auto; background: var(--surface-color); border-radius: 18px; box-shadow: 0 6px 24px rgba(13, 43, 78, .07); overflow: hidden; }
+.price-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.3rem; }
+.price-row + .price-row { border-top: 1px dashed color-mix(in srgb, var(--default-color), transparent 85%); }
+.price-row-name { font-size: 1.02rem; font-weight: 700; margin: 0; }
+.price-row-info p { margin: .2rem 0 0; font-size: .9rem; color: color-mix(in srgb, var(--default-color), transparent 25%); }
+.price-row-value { flex-shrink: 0; font-weight: 800; font-size: 1.05rem; color: var(--hot-color); white-space: nowrap; }
+.price-row-value.is-contact { color: var(--accent-color); font-weight: 700; }
+@media (max-width: 575px) { .price-row { flex-direction: column; align-items: flex-start; gap: .35rem; } }
+
+.chip-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: 0 0 2rem; }
+.chip-nav a { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem 1rem; border-radius: 50px; background: var(--surface-color); box-shadow: 0 2px 10px rgba(13, 43, 78, .08); color: var(--heading-color); font-weight: 600; font-size: .92rem; }
+.chip-nav a i { color: var(--accent-color); }
+.chip-nav a:hover { background: var(--accent-color); color: #fff; }
+.chip-nav a:hover i { color: #fff; }
+
+.pricing-all { padding-top: 40px; }
+.price-group { max-width: 860px; margin: 0 auto 2.5rem; scroll-margin-top: 100px; }
+.price-group-head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+.price-group-head .service-card-icon { width: 46px; height: 46px; font-size: 1.3rem; border-radius: 14px; }
+.price-group-head h2 { font-size: 1.35rem; font-weight: 800; margin: 0; }
+.price-group-head h2 a { color: var(--heading-color); }
+.price-group-head h2 a:hover { color: var(--accent-color); }
+.price-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .9rem; }
+.pricing-note { max-width: 860px; margin: 0 auto; font-size: .9rem; color: color-mix(in srgb, var(--default-color), transparent 30%); }
+.faq-9 { scroll-margin-top: 80px; }
+
+/* ───────── Bài viết: dẫn về dịch vụ ───────── */
+.post-service-link { display: grid; gap: .3rem; margin-top: 2rem; padding: 1.2rem 1.4rem; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent-color), transparent 75%); background: color-mix(in srgb, var(--accent-color), transparent 95%); color: var(--default-color); }
+.post-service-link:hover { border-color: var(--accent-color); color: var(--default-color); }
+.post-service-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--brand-green); }
+.post-service-link strong { font-size: 1.12rem; color: var(--heading-color); }
+.post-service-lead { font-size: .94rem; }
+.post-service-more { font-weight: 600; color: var(--accent-color); font-size: .92rem; }
+
+/* Menu "Dịch vụ": icon cột cố định, chữ căn trái (theme mặc định đặt space-between cho mọi link) */
+.navmenu .dropdown ul a.nav-service-link,
+.navmenu .dropdown ul a.nav-service-link:focus {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.navmenu .dropdown ul a.nav-service-link i,
+.navmenu .dropdown ul a.nav-service-link:focus i {
+  flex: 0 0 20px;
+  width: 20px;
+  height: auto;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent-color);
+  background: none;
+  border-radius: 0;
+  transform: none;
+}
+
+.navmenu .dropdown ul a.nav-service-link i:hover {
+  background: none;
+  color: var(--accent-color);
+}
+
+.navmenu .dropdown ul a.nav-service-link span {
+  white-space: nowrap;
+}
+
+.navmenu .nav-services-all {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
+}
+
+.navmenu .nav-services-all a.nav-service-link {
+  font-weight: 500;
+  color: var(--accent-color);
+}
+
+@media (min-width: 1200px) {
+  .navmenu .dropdown ul.nav-services li {
+    min-width: 250px;
+  }
+}
+
+.navmenu .dropdown ul a.nav-service-link.active {
+  color: var(--nav-dropdown-hover-color);
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--accent-color), transparent 92%);
+}

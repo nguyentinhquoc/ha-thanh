@@ -1,0 +1,95 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import postCard %}
+
+{% block content %}
+<section class="page-hero post-hero section">
+  <div class="container" data-aos="fade-up">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        {% for crumb in crumbs %}
+          {% if loop.last %}<li class="breadcrumb-item active" aria-current="page">{{ crumb.name | truncate(60) }}</li>
+          {% else %}<li class="breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.name }}</a></li>{% endif %}
+        {% endfor %}
+      </ol>
+    </nav>
+    {% if post.category %}<a class="post-card-cat" href="/blog/danh-muc/{{ post.category.slug }}">{{ post.category.name }}</a>{% endif %}
+    <h1>{{ post.title }}</h1>
+    <div class="post-meta">
+      <span><i class="bi bi-person-badge"></i> {{ post.author.fullName if post.author else site.name }}</span>
+      <time datetime="{{ post.publishedAt | isoDate }}"><i class="bi bi-calendar3"></i> {{ post.publishedAt | vnDate('DD/MM/YYYY') }}</time>
+      {% if (post.updatedAt | isoDate) != (post.publishedAt | isoDate) %}<span><i class="bi bi-arrow-repeat"></i> Cập nhật {{ post.updatedAt | vnDate('DD/MM/YYYY') }}</span>{% endif %}
+      <span><i class="bi bi-clock"></i> {{ post.readingMinutes }} phút đọc</span>
+    </div>
+  </div>
+</section>
+
+<section class="post-detail section">
+  <div class="container">
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-8">
+        <article class="post-article">
+          {% if post.coverImage %}
+            <figure class="post-cover">
+              <img src="{{ post.coverImage }}" alt="{{ post.coverAlt or post.title }}" width="1200" height="675" fetchpriority="high">
+            </figure>
+          {% endif %}
+          {% if post.excerpt %}<p class="post-lead">{{ post.excerpt }}</p>{% endif %}
+
+          {% if toc.length %}
+          <nav class="post-toc" aria-label="Mục lục">
+            <p class="post-toc-title"><i class="bi bi-list-ul"></i> Nội dung bài viết</p>
+            <ol>
+              {% for item in toc %}<li class="toc-level-{{ item.level }}"><a href="#{{ item.id }}">{{ item.text }}</a></li>{% endfor %}
+            </ol>
+          </nav>
+          {% endif %}
+
+          <div class="post-content">{{ html | safe }}</div>
+
+          {% if post.tags.length %}
+          <div class="post-tags">
+            <i class="bi bi-tags"></i>
+            {% for t in post.tags %}<a href="/blog/the/{{ t.tag.slug }}">{{ t.tag.name }}</a>{% endfor %}
+          </div>
+          {% endif %}
+
+          {% set svc = post.servicePage %}
+          {% if svc and svc.isActive and not svc.deletedAt %}
+          <a class="post-service-link" href="/dich-vu/{{ svc.slug }}">
+            <span class="post-service-label">Dịch vụ liên quan</span>
+            <strong>{{ svc.name }} tại {{ site.name }}</strong>
+            {% if svc.heroLead %}<span class="post-service-lead">{{ svc.heroLead | truncate(150) }}</span>{% endif %}
+            <span class="post-service-more">Xem chi tiết dịch vụ <i class="bi bi-arrow-right"></i></span>
+          </a>
+          {% endif %}
+
+          <div class="post-cta">
+            <div>
+              <h2>Bạn cần bác sĩ tư vấn riêng?</h2>
+              <p>Phòng khám Ngoại Hà Thành – {{ site.address }}. Mở cửa 8h00 – 22h00.</p>
+            </div>
+            <div class="post-cta-actions">
+              <a href="tel:{{ site.hotline }}" class="btn btn-light"><i class="bi bi-telephone-fill"></i> {{ site.hotlineText }}</a>
+              <a href="/lien-he" class="btn btn-outline-light">Đặt lịch khám</a>
+            </div>
+          </div>
+
+          <p class="post-disclaimer">Thông tin trong bài chỉ mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ.</p>
+        </article>
+
+        {% if related.length %}
+        <section class="related-posts" aria-labelledby="relatedTitle">
+          <h2 id="relatedTitle">Bài viết liên quan</h2>
+          <div class="row g-4">
+            {% for item in related %}<div class="col-md-4">{{ postCard(item) }}</div>{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        {% include "partials/public/blog-sidebar.njk" %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import pageHero, priceTable %}
+
+{% block content %}
+  {{ pageHero(page.h1, page.lead, crumbs) }}
+
+  <section class="pricing-all section">
+    <div class="container">
+      {% if services.length %}
+        {% if services.length > 1 %}
+        <nav class="chip-nav" aria-label="Chọn dịch vụ">
+          {% for svc in services %}<a href="#gia-{{ svc.slug }}"><i class="bi {{ svc.icon }}"></i> {{ svc.menuName }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+        {% for svc in services %}
+        <div class="price-group" id="gia-{{ svc.slug }}" data-aos="fade-up">
+          <div class="price-group-head">
+            <span class="service-card-icon"><i class="bi {{ svc.icon }}"></i></span>
+            <h2><a href="/dich-vu/{{ svc.slug }}">{{ svc.name }}</a></h2>
+          </div>
+          {{ priceTable(svc.priceList) }}
+          <div class="price-group-actions">
+            <a href="/dich-vu/{{ svc.slug }}#dat-lich" class="btn btn-primary btn-sm rounded-pill px-3">Nhận báo giá</a>
+            <a href="/dich-vu/{{ svc.slug }}" class="btn btn-link btn-sm">Tìm hiểu dịch vụ <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        {% endfor %}
+        <p class="pricing-note"><i class="bi bi-info-circle"></i> Giá mang tính tham khảo. Chi phí thực tế phụ thuộc tình trạng của từng người, bác sĩ báo giá rõ ràng sau khi thăm khám và không phát sinh ngoài báo giá.</p>
+      {% else %}
+        <p class="text-center text-muted">Bảng giá đang được cập nhật. Gọi <a href="tel:{{ site.hotline }}">{{ site.hotlineText }}</a> để được báo giá.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include "partials/public/sections/cam-ket.njk" %}
+  {% include "partials/public/sections/cta-2.njk" %}
+{% endblock %}

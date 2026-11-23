@@ -1,0 +1,107 @@
+# Chạy trên VPS: app NestJS + MySQL 8.4 + Caddy (tự cấp HTTPS) + sao lưu DB hằng ngày.
+#   1. cp .env.example .env  → điền NODE_ENV=production, APP_URL=https://<tên miền>, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, DOMAIN, JWT_SECRET, TELEGRAM_*...
+#      (mật khẩu MySQL chỉ dùng chữ + số, vd: openssl rand -hex 24 – ký tự @ / # làm hỏng DATABASE_URL)
+#   2. docker compose up -d --build
+#   3. docker compose exec app npx prisma db seed   (lần đầu: tạo tài khoản quản trị + dữ liệu mẫu)
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Cần MYSQL_ROOT_PASSWORD trong .env}
+      MYSQL_DATABASE: hathanh
+      MYSQL_USER: hathanh
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Cần MYSQL_PASSWORD trong .env}
+      TZ: UTC
+    volumes:
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3100
+      TZ: Asia/Ho_Chi_Minh
+      DATABASE_URL: mysql://hathanh:${MYSQL_PASSWORD}@db:3306/hathanh
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/public/uploads
+    expose:
+      - '3100'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3100/robots.txt > /dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Cần DOMAIN trong .env, vd phongkhamngoaihathanh.io.vn}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  # Sao lưu mỗi ngày lúc 02:30 (giờ VN) vào ./backups: DB giữ 14 bản, ảnh upload (nén .tar.gz) giữ 7 bản
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./backups:/backups
+      - uploads:/uploads:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+      - sh
+      - -c
+      - |
+        echo "Sao lưu MySQL + ảnh upload lúc 02:30 mỗi ngày vào /backups"
+        while true; do
+          if [ "$$(date +%H:%M)" = "02:30" ]; then
+            stamp="$$(date +%Y%m%d-%H%M)"
+            # Ghi ra file tạm, chỉ đổi tên khi thành công: bản hỏng không chiếm chỗ trong số bản giữ lại
+            if mysqldump -h db -uroot --single-transaction --routines --triggers --no-tablespaces --databases hathanh > /backups/.dump.tmp; then
+              mv /backups/.dump.tmp "/backups/hathanh-$$stamp.sql" && echo "Đã sao lưu DB $$stamp"
+            else
+              rm -f /backups/.dump.tmp && echo "Sao lưu DB lỗi"
+            fi
+            if tar czf /backups/.uploads.tmp -C /uploads .; then
+              mv /backups/.uploads.tmp "/backups/uploads-$$stamp.tar.gz" && echo "Đã sao lưu ảnh $$stamp"
+            else
+              rm -f /backups/.uploads.tmp && echo "Sao lưu ảnh lỗi"
+            fi
+            ls -1t /backups/hathanh-*.sql 2>/dev/null | tail -n +15 | while read old; do rm -f "$$old"; done
+            ls -1t /backups/uploads-*.tar.gz 2>/dev/null | tail -n +8 | while read old; do rm -f "$$old"; done
+            sleep 61
+          fi
+          sleep 30
+        done
+
+volumes:
+  mysqldata:
+  uploads:
+  caddy_data:
+  caddy_config:

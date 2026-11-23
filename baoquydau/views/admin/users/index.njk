@@ -1,0 +1,77 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import pagination, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Tài khoản</h4>
+    <p class="text-muted mb-0"><strong>Quản trị</strong>: toàn quyền · <strong>Lễ tân</strong>: lịch hẹn, khách, thu tiền · <strong>Biên tập</strong>: bài viết, FAQ.</p>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal"><i class="bx bx-user-plus me-1"></i>Thêm tài khoản</button>
+</div>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Telegram</th><th>Đăng nhập gần nhất</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        {% for u in items %}
+        <tr>
+          <td class="fw-semibold">{{ u.fullName }}{% if u.id == me.id %} <span class="badge bg-label-info">Bạn</span>{% endif %}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge bg-label-{{ 'danger' if u.role == 'ADMIN' else ('primary' if u.role == 'RECEPTIONIST' else 'warning') }}">{{ u.role | roleLabel }}</span></td>
+          <td>{{ u.telegramUserId or '—' }}</td>
+          <td>{{ u.lastLoginAt | vnDate if u.lastLoginAt else '—' }}</td>
+          <td>{% if u.isActive %}<span class="badge bg-label-success">Hoạt động</span>{% else %}<span class="badge bg-label-secondary">Đã khoá</span>{% endif %}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa" data-bs-toggle="modal" data-bs-target="#editUserModal"
+              data-fill='{{ { fullName: u.fullName, role: u.role, isActive: u.isActive, email: u.email } | dump }}'
+              data-api-url="/api/admin/users/{{ u.id }}" data-api-method="PATCH" data-title="Sửa tài khoản {{ u.email }}"><i class="bx bx-edit"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có tài khoản') }}{% endif %}
+  </div>
+  <div class="card-footer">{{ pagination(meta, '/admin/tai-khoan', query) }}</div>
+</div>
+
+{% macro roleSelect(id) %}
+  <select class="form-select" id="{{ id }}" name="role" required>
+    {% for key, label in ROLE_LABEL %}<option value="{{ key }}"{% if key == 'RECEPTIONIST' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" data-api="/api/admin/users" data-method="POST" data-success-message="Đã tạo tài khoản">
+      <div class="modal-header"><h5 class="modal-title">Thêm tài khoản</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="cuName">Họ tên *</label><input type="text" class="form-control" id="cuName" name="fullName" required><div class="invalid-feedback" data-error-for="fullName"></div></div>
+        <div class="mb-3"><label class="form-label" for="cuEmail">Email đăng nhập *</label><input type="email" class="form-control" id="cuEmail" name="email" required autocomplete="off"><div class="invalid-feedback" data-error-for="email"></div></div>
+        <div class="mb-3"><label class="form-label" for="cuRole">Vai trò</label>{{ roleSelect('cuRole') }}</div>
+        <div><label class="form-label" for="cuPass">Mật khẩu *</label><input type="password" class="form-control" id="cuPass" name="password" minlength="8" required autocomplete="new-password"><div class="invalid-feedback" data-error-for="password"></div><div class="form-text">Tối thiểu 8 ký tự. Người dùng tự đổi lại ở “Hồ sơ của tôi”.</div></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button type="submit" class="btn btn-primary">Tạo</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" data-api="" data-method="PATCH">
+      <div class="modal-header"><h5 class="modal-title" data-modal-title>Sửa tài khoản</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="euName">Họ tên *</label><input type="text" class="form-control" id="euName" name="fullName" required><div class="invalid-feedback" data-error-for="fullName"></div></div>
+        <div class="mb-3"><label class="form-label" for="euRole">Vai trò</label>{{ roleSelect('euRole') }}</div>
+        <div class="mb-3"><label class="form-label" for="euPass">Đặt lại mật khẩu</label><input type="password" class="form-control" id="euPass" name="password" minlength="8" autocomplete="new-password" placeholder="Để trống nếu không đổi"><div class="invalid-feedback" data-error-for="password"></div></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="euActive" name="isActive"><label class="form-check-label" for="euActive">Cho phép đăng nhập</label></div>
+        <div class="form-text">Đổi mật khẩu, vai trò hoặc khoá tài khoản sẽ đăng xuất người đó khỏi mọi thiết bị.</div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

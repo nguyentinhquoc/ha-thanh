@@ -1,0 +1,415 @@
+// Phòng khám Ngoại Hà Thành – website nhiều dịch vụ (/dich-vu/:slug) + trang quản trị
+// CSDL: MySQL 8 (utf8mb4). Tiền lưu bằng số nguyên VND. Thời điểm lưu UTC, ngày (visitDate, requestedDate) theo giờ Việt Nam.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ───────────────────────────── Hệ thống ─────────────────────────────
+
+enum Role {
+  ADMIN
+  RECEPTIONIST
+  EDITOR
+}
+
+model User {
+  id             String    @id @default(uuid(7)) @db.Char(36)
+  email          String    @unique @db.VarChar(191)
+  passwordHash   String    @db.VarChar(255)
+  fullName       String    @db.VarChar(100)
+  role           Role
+  isActive       Boolean   @default(true)
+  telegramUserId String?   @unique @db.VarChar(20)
+  /// Tăng lên khi đổi mật khẩu / khoá tài khoản để vô hiệu các phiên đăng nhập cũ
+  tokenVersion   Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  posts          Post[]
+  auditLogs      AuditLog[]
+  createdVisits  Visit[]          @relation("VisitCreatedBy")
+  assignedVisits Visit[]          @relation("VisitAssignedTo")
+  payments       Payment[]
+  statusLogs     VisitStatusLog[]
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  userId    String?  @db.Char(36)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Tên hiển thị người thao tác, hoặc "telegram:@username"
+  actor     String   @db.VarChar(150)
+  action    String   @db.VarChar(50)
+  entity    String   @db.VarChar(50)
+  entityId  String?  @db.VarChar(64)
+  diff      Json?
+  ip        String?  @db.VarChar(45)
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// Hàng đợi tin Telegram: ghi trước, gửi sau, tự thử lại khi lỗi
+model TelegramOutbox {
+  id              String       @id @default(uuid(7)) @db.Char(36)
+  kind            String       @db.VarChar(30)
+  chatId          String       @db.VarChar(32)
+  /// sendMessage | editMessageText
+  method          String       @default("sendMessage") @db.VarChar(30)
+  text            String       @db.Text
+  replyMarkup     Json?
+  /// message_id cần sửa (khi method = editMessageText)
+  targetMessageId Int?
+  status          OutboxStatus @default(PENDING)
+  attempts        Int          @default(0)
+  nextAttemptAt   DateTime     @default(now())
+  lastError       String?      @db.VarChar(500)
+  sentMessageId   Int?
+  sentAt          DateTime?
+  visitId         String?      @db.Char(36)
+  visit           Visit?       @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([visitId])
+}
+
+/// Bộ đếm sinh mã lượt khám HT-yymmdd-NNN
+model DailyCounter {
+  date String @id @db.VarChar(8)
+  seq  Int    @default(0)
+}
+
+// ───────────────────────────── Blog ─────────────────────────────
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Post {
+  id             String       @id @default(uuid(7)) @db.Char(36)
+  title          String       @db.VarChar(255)
+  slug           String       @unique @db.VarChar(150)
+  excerpt        String?      @db.VarChar(500)
+  content        String       @db.MediumText
+  coverImage     String?      @db.VarChar(500)
+  coverAlt       String?      @db.VarChar(255)
+  status         PostStatus   @default(DRAFT)
+  /// Ngày đăng; đặt ngày tương lai = hẹn giờ đăng
+  publishedAt    DateTime?
+  /// Dịch vụ liên quan: trang dịch vụ hiện bài này trong "Bài viết liên quan"
+  servicePageId  String?      @db.Char(36)
+  servicePage    ServicePage? @relation(fields: [servicePageId], references: [id], onDelete: SetNull)
+  categoryId     String?      @db.Char(36)
+  category       Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  authorId       String?      @db.Char(36)
+  author         User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  seoTitle       String?      @db.VarChar(150)
+  seoDescription String?      @db.VarChar(300)
+  focusKeyword   String?      @db.VarChar(100)
+  canonicalUrl   String?      @db.VarChar(500)
+  ogImage        String?      @db.VarChar(500)
+  noindex        Boolean      @default(false)
+  readingMinutes Int          @default(1)
+  viewCount      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  tags PostTag[]
+
+  @@index([servicePageId])
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([deletedAt])
+}
+
+model Category {
+  id             String   @id @default(uuid(7)) @db.Char(36)
+  name           String   @db.VarChar(100)
+  slug           String   @unique @db.VarChar(150)
+  description    String?  @db.VarChar(1000)
+  seoTitle       String?  @db.VarChar(150)
+  seoDescription String?  @db.VarChar(300)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  posts Post[]
+}
+
+model Tag {
+  id             String   @id @default(uuid(7)) @db.Char(36)
+  name           String   @db.VarChar(100)
+  slug           String   @unique @db.VarChar(150)
+  seoDescription String?  @db.VarChar(300)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  posts PostTag[]
+}
+
+model PostTag {
+  postId String @db.Char(36)
+  tagId  String @db.Char(36)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+/// Đổi slug thì lưu đường dẫn cũ để chuyển hướng 301
+model SlugRedirect {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  fromPath  String   @unique @db.VarChar(255)
+  toPath    String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────────── Trang dịch vụ ─────────────────────────────
+
+enum ServiceSchemaType {
+  MedicalProcedure
+  MedicalTherapy
+}
+
+/// Mỗi dịch vụ của phòng khám là 1 trang /dich-vu/:slug, sửa nội dung trong admin.
+/// Các trường "mỗi dòng 1 mục" (highlights, signs, steps, priceItems, concerns) lưu dạng chữ nhiều dòng.
+model ServicePage {
+  id             String            @id @default(uuid(7)) @db.Char(36)
+  name           String            @db.VarChar(150)
+  slug           String            @unique @db.VarChar(150)
+  menuLabel      String?           @db.VarChar(60)
+  icon           String            @default("bi-heart-pulse") @db.VarChar(40)
+  sortOrder      Int               @default(0)
+  isActive       Boolean           @default(true)
+  showOnHome     Boolean           @default(true)
+  heroTitle      String            @db.VarChar(200)
+  heroLead       String?           @db.VarChar(600)
+  coverImage     String?           @db.VarChar(500)
+  coverAlt       String?           @db.VarChar(255)
+  /// Hotline riêng của dịch vụ (để trống = hotline chung)
+  hotline        String?           @db.VarChar(15)
+  /// Mỗi dòng: Tiêu đề | mô tả
+  highlights     String?           @db.Text
+  /// Mỗi dòng 1 dấu hiệu / trường hợp nên khám
+  signs          String?           @db.Text
+  /// Mỗi dòng: Bước | mô tả
+  steps          String?           @db.Text
+  /// Bài viết chính (HTML đã sanitize)
+  content        String            @db.MediumText
+  /// Mỗi dòng: Gói | Giá (hoặc "Liên hệ") | mô tả
+  priceItems     String?           @db.Text
+  /// Mỗi dòng 1 lựa chọn "Vấn đề cần tư vấn" của form đặt lịch
+  concerns       String?           @db.Text
+  schemaType     ServiceSchemaType @default(MedicalProcedure)
+  seoTitle       String?           @db.VarChar(150)
+  seoDescription String?           @db.VarChar(300)
+  focusKeyword   String?           @db.VarChar(100)
+  ogImage        String?           @db.VarChar(500)
+  noindex        Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deletedAt      DateTime?
+
+  faqs   Faq[]
+  posts  Post[]
+  visits Visit[]
+
+  @@index([isActive, sortOrder])
+  @@index([deletedAt])
+}
+
+// ───────────────────────────── Hỏi đáp ─────────────────────────────
+
+model Faq {
+  id            String       @id @default(uuid(7)) @db.Char(36)
+  question      String       @db.VarChar(500)
+  answer        String       @db.Text
+  /// Nổi bật = hiện ở trang chủ
+  isFeatured    Boolean      @default(false)
+  isActive      Boolean      @default(true)
+  /// Dịch vụ có câu hỏi này (trang dịch vụ hiện FAQ của nó); để trống = câu hỏi chung
+  servicePageId String?      @db.Char(36)
+  servicePage   ServicePage? @relation(fields: [servicePageId], references: [id], onDelete: SetNull)
+  sortOrder     Int          @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+
+  @@index([isActive, isFeatured, sortOrder])
+  @@index([servicePageId])
+  @@index([deletedAt])
+}
+
+// ───────────────────────────── Phòng khám ─────────────────────────────
+
+enum VisitSource {
+  WEB
+  WALK_IN
+  PHONE
+  ZALO
+  FACEBOOK
+  TIKTOK
+  OTHER
+}
+
+enum VisitStatus {
+  NEW
+  NO_ANSWER
+  CONTACTED
+  SCHEDULED
+  ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+}
+
+model Customer {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  fullName  String   @db.VarChar(100)
+  /// Đã chuẩn hoá về dạng 0xxxxxxxxx
+  phone     String   @unique @db.VarChar(15)
+  birthYear Int?
+  address   String?  @db.VarChar(255)
+  note      String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  visits Visit[]
+}
+
+model Service {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  name      String   @db.VarChar(200)
+  price     Int
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items VisitItem[]
+}
+
+/// Một lượt đặt lịch / lượt khám – dùng chung cho khách web và khách vãng lai
+model Visit {
+  id             String       @id @default(uuid(7)) @db.Char(36)
+  code           String       @unique @db.VarChar(20)
+  customerId     String       @db.Char(36)
+  customer       Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// Website gửi booking (bao-quy-dau: dữ liệu cũ, ha-thanh: website nhiều dịch vụ); dịch vụ cụ thể ở servicePageId
+  site           String       @default("bao-quy-dau") @db.VarChar(30)
+  source         VisitSource
+  status         VisitStatus  @default(NEW)
+  concern        String?      @db.VarChar(255)
+  /// Ngày khách muốn khám (form web)
+  requestedDate  DateTime?    @db.Date
+  /// Ngày lượt khám thuộc về (bảng theo ngày): giờ hẹn > ngày đến > ngày muốn khám > ngày tạo
+  visitDate      DateTime     @db.Date
+  scheduledAt    DateTime?
+  arrivedAt      DateTime?
+  completedAt    DateTime?
+  assignedUserId String?      @db.Char(36)
+  assignedUser   User?        @relation("VisitAssignedTo", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  customerNote   String?      @db.Text
+  internalNote   String?      @db.Text
+  discount       Int          @default(0)
+  utmSource      String?      @db.VarChar(100)
+  utmMedium      String?      @db.VarChar(100)
+  utmCampaign    String?      @db.VarChar(100)
+  landingUrl     String?      @db.VarChar(1000)
+  ttclid         String?      @db.VarChar(500)
+  device         String?      @db.VarChar(20)
+  servicePageId  String?      @db.Char(36)
+  servicePage    ServicePage? @relation(fields: [servicePageId], references: [id], onDelete: SetNull)
+  createdById    String?      @db.Char(36)
+  createdBy      User?        @relation("VisitCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  items      VisitItem[]
+  payments   Payment[]
+  statusLogs VisitStatusLog[]
+  telegram   TelegramOutbox[]
+
+  @@index([servicePageId])
+  @@index([status])
+  @@index([visitDate])
+  @@index([createdAt])
+  @@index([customerId])
+}
+
+model VisitItem {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  visitId   String   @db.Char(36)
+  visit     Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  serviceId String?  @db.Char(36)
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  /// Tên + giá chụp lại lúc thêm, đổi bảng giá sau này không ảnh hưởng lượt cũ
+  name      String   @db.VarChar(200)
+  unitPrice Int
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  @@index([visitId])
+}
+
+model Payment {
+  id           String        @id @default(uuid(7)) @db.Char(36)
+  visitId      String        @db.Char(36)
+  visit        Visit         @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  amount       Int
+  method       PaymentMethod
+  paidAt       DateTime      @default(now())
+  receivedById String?       @db.Char(36)
+  receivedBy   User?         @relation(fields: [receivedById], references: [id], onDelete: SetNull)
+  note         String?       @db.VarChar(255)
+  createdAt    DateTime      @default(now())
+
+  @@index([paidAt])
+  @@index([visitId])
+}
+
+model VisitStatusLog {
+  id         String       @id @default(uuid(7)) @db.Char(36)
+  visitId    String       @db.Char(36)
+  visit      Visit        @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  fromStatus VisitStatus?
+  toStatus   VisitStatus
+  /// Tên người đổi, hoặc "telegram:@username"
+  actor      String       @db.VarChar(150)
+  userId     String?      @db.Char(36)
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  note       String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now())
+
+  @@index([visitId])
+}

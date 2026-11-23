@@ -1,0 +1,161 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusBadge, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Xin chào, {{ me.fullName }} 👋</h4>
+    <p class="text-muted mb-0">Hôm nay {{ todayKey | dateOnly('DD/MM/YYYY') }} · <a href="/admin/lich-hen/ngay">mở bảng theo ngày</a></p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  {% set cards = [
+    { label: 'Booking web hôm nay', value: stats.newWeb, icon: 'bx-globe', color: 'primary', href: '/admin/lich-hen?source=WEB&dateField=created&from=' + todayKey + '&to=' + todayKey },
+    { label: 'Cần gọi lại', value: stats.uncalled, icon: 'bx-phone-call', color: 'danger', href: '/admin/lich-hen?status=NEW' },
+    { label: 'Lịch hẹn hôm nay', value: stats.scheduledToday, icon: 'bx-calendar-check', color: 'info', href: '/admin/lich-hen/ngay' },
+    { label: 'Đang ở phòng khám', value: stats.inClinic, icon: 'bx-door-open', color: 'warning', href: '/admin/lich-hen/ngay' },
+    { label: 'Đã khám xong hôm nay', value: stats.completedToday, icon: 'bx-check-circle', color: 'success', href: '/admin/lich-hen/ngay' },
+    { label: 'Vãng lai / lễ tân thêm', value: stats.walkIns, icon: 'bx-walk', color: 'secondary', href: '/admin/lich-hen?dateField=created&from=' + todayKey + '&to=' + todayKey }
+  ] %}
+  {% for card in cards %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <a href="{{ card.href }}" class="card h-100 stat-card text-body">
+      <div class="card-body">
+        <div class="avatar mb-2"><span class="avatar-initial rounded bg-label-{{ card.color }}"><i class="bx {{ card.icon }}"></i></span></div>
+        <span class="d-block text-muted small mb-1">{{ card.label }}</span>
+        <h3 class="card-title mb-0">{{ card.value }}</h3>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+{% if revenue %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0">Doanh thu 30 ngày</h5>
+        <a href="/admin/bao-cao" class="btn btn-sm btn-outline-primary">Báo cáo chi tiết</a>
+      </div>
+      <div class="card-body"><div id="revenueChart" style="min-height: 300px"></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="row g-4">
+      <div class="col-6 col-lg-12">
+        <div class="card"><div class="card-body">
+          <span class="text-muted d-block mb-1">Doanh thu hôm nay</span>
+          <h3 class="mb-0 text-success">{{ revenue.today | money }}</h3>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-12">
+        <div class="card"><div class="card-body">
+          <span class="text-muted d-block mb-1">Doanh thu tháng này</span>
+          <h3 class="mb-0 text-primary">{{ revenue.month | money }}</h3>
+        </div></div>
+      </div>
+      <div class="col-12">
+        <div class="card"><div class="card-body">
+          <span class="text-muted d-block mb-1">Booking web → khám xong (30 ngày)</span>
+          <h3 class="mb-1">{{ conversion.rate }}%</h3>
+          <div class="progress" style="height: 8px"><div class="progress-bar bg-success" style="width: {{ conversion.rate }}%"></div></div>
+          <small class="text-muted">{{ conversion.completed }} / {{ conversion.web }} booking</small>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0"><i class="bx bx-phone-call text-danger me-1"></i>Cần gọi lại</h5>
+        <a href="/admin/lich-hen?status=NEW" class="small">Xem tất cả</a>
+      </div>
+      <div class="table-responsive">
+        {% if callbacks.length %}
+        <table class="table table-hover mb-0">
+          <tbody>
+            {% for v in callbacks %}
+            <tr>
+              <td><a href="/admin/lich-hen/{{ v.id }}" class="fw-semibold">{{ v.customer.fullName }}</a><br><a href="tel:{{ v.customer.phone }}" class="small text-muted">{{ v.customer.phone | phone }}</a></td>
+              <td class="small">{{ v.concern or '—' }}<br><span class="text-muted">{{ v.createdAt | vnDate('HH:mm DD/MM') }}</span></td>
+              <td class="text-end">{{ statusBadge(v.status) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}{{ empty('Không còn booking nào chờ gọi 🎉', 'bx-check-double') }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0"><i class="bx bx-calendar-check text-primary me-1"></i>Lịch hôm nay</h5>
+        <a href="/admin/lich-hen/ngay" class="small">Bảng theo ngày</a>
+      </div>
+      <div class="table-responsive">
+        {% if schedule.length %}
+        <table class="table table-hover mb-0">
+          <tbody>
+            {% for v in schedule %}
+            <tr>
+              <td class="text-nowrap fw-semibold">{{ v.scheduledAt | vnDate('HH:mm') if v.scheduledAt else '—' }}</td>
+              <td><a href="/admin/lich-hen/{{ v.id }}">{{ v.customer.fullName }}</a><br><span class="small text-muted">{{ v.concern or '' }}</span></td>
+              <td class="text-end">{{ statusBadge(v.status) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}{{ empty('Hôm nay chưa có lịch hẹn', 'bx-calendar') }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if sources.length %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title m-0">Nguồn khách (30 ngày)</h5></div>
+      <div class="card-body"><div id="sourceChart" style="min-height: 260px"></div></div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/vendor/libs/apex-charts/apexcharts.js"></script>
+<script nonce="{{ cspNonce }}">
+(function () {
+  var money = function (v) { return Number(v).toLocaleString('vi-VN') + ' ₫'; };
+  {% if revenue %}
+  var series = {{ revenue.series | jsonld }};
+  new ApexCharts(document.querySelector('#revenueChart'), {
+    chart: { type: 'area', height: 300, toolbar: { show: false }, fontFamily: 'inherit' },
+    series: [{ name: 'Doanh thu', data: series.map(function (d) { return d.total; }) }],
+    xaxis: { categories: series.map(function (d) { return d.day.slice(8, 10) + '/' + d.day.slice(5, 7); }), tickAmount: 10 },
+    yaxis: { labels: { formatter: function (v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + 'tr' : Math.round(v / 1000) + 'k'; } } },
+    tooltip: { y: { formatter: money } },
+    colors: ['#1565c0'], dataLabels: { enabled: false }, stroke: { curve: 'smooth', width: 2 },
+    fill: { type: 'gradient', gradient: { opacityFrom: .35, opacityTo: .05 } }
+  }).render();
+  {% endif %}
+  {% if sources.length %}
+  var sources = {{ sources | jsonld }};
+  new ApexCharts(document.querySelector('#sourceChart'), {
+    chart: { type: 'donut', height: 260, fontFamily: 'inherit' },
+    series: sources.map(function (s) { return s.count; }),
+    labels: sources.map(function (s) { return s.label; }),
+    legend: { position: 'bottom' },
+    colors: ['#1565c0', '#2e9d47', '#ffab00', '#03c3ec', '#ff3e1d', '#8592a3', '#233446']
+  }).render();
+  {% endif %}
+})();
+</script>
+{% endblock %}

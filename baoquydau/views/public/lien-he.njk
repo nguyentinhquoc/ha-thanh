@@ -1,0 +1,7 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import pageHero %}
+
+{% block content %}
+  {{ pageHero(page.h1, page.lead, crumbs) }}
+  {% include "partials/public/sections/contact.njk" %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import pageHero, serviceCards %}
+
+{% block content %}
+  {{ pageHero(page.h1, page.lead, crumbs) }}
+
+  <section class="services-list section">
+    <div class="container">
+      {% if services.length %}
+        {{ serviceCards(services, 'h2') }}
+      {% else %}
+        <p class="text-center text-muted">Danh sách dịch vụ đang được cập nhật. Gọi <a href="tel:{{ site.hotline }}">{{ site.hotlineText }}</a> để được tư vấn.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include "partials/public/sections/uu-diem.njk" %}
+  {% include "partials/public/sections/cta-2.njk" %}
+{% endblock %}

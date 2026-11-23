@@ -1,0 +1,253 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusBadge, statusMenu, empty %}
+
+{% block content %}
+{% set c = visit.customer %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <a href="/admin/lich-hen" class="small"><i class="bx bx-arrow-back"></i> Lịch hẹn & lượt khám</a>
+    <h4 class="fw-bold mb-1 mt-1">{{ visit.code }} {{ statusBadge(visit.status) }}</h4>
+    <p class="text-muted mb-0">{{ visit.source | sourceLabel }} · tạo lúc {{ visit.createdAt | vnDate }}{% if visit.createdBy %} bởi {{ visit.createdBy.fullName }}{% endif %}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% for s in STATUS_TRANSITIONS[visit.status] %}
+      <button type="button" class="btn btn-sm btn-outline-{{ s | statusColor }}" data-status-change="{{ visit.id }}" data-status="{{ s }}" data-code="{{ visit.code }}">
+        <i class="bx {{ s | statusIcon }} me-1"></i>{{ s | statusLabel }}
+      </button>
+    {% endfor %}
+    {% if me.role == 'ADMIN' %}
+      <button type="button" class="btn btn-sm btn-outline-danger" data-action="/api/admin/visits/{{ visit.id }}" data-method="DELETE"
+        data-confirm="Xoá lượt khám {{ visit.code }}? Doanh thu của lượt này sẽ không còn tính trong báo cáo." data-success="redirect:/admin/lich-hen">
+        <i class="bx bx-trash"></i>
+      </button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {# ───── Dịch vụ & thanh toán ───── #}
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0">Dịch vụ & thanh toán</h5>
+        <span class="fs-5">Tổng: <strong>{{ visit.totals.total | money }}</strong></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>Dịch vụ</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th><th></th></tr></thead>
+          <tbody>
+            {% for item in visit.items %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td class="text-center">{{ item.quantity }}</td>
+              <td class="text-end">{{ item.unitPrice | money }}</td>
+              <td class="text-end">{{ (item.unitPrice * item.quantity) | money }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Bỏ dịch vụ"
+                  data-action="/api/admin/visits/{{ visit.id }}/items/{{ item.id }}" data-method="DELETE" data-confirm="Bỏ dịch vụ “{{ item.name }}”?"><i class="bx bx-x"></i></button>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted text-center py-3">Chưa có dịch vụ</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light">
+            <tr><td colspan="3" class="text-end">Tạm tính</td><td class="text-end">{{ visit.totals.subtotal | money }}</td><td></td></tr>
+            {% if visit.discount %}<tr><td colspan="3" class="text-end">Giảm giá</td><td class="text-end text-danger">− {{ visit.discount | money }}</td><td></td></tr>{% endif %}
+            <tr><td colspan="3" class="text-end">Đã thu</td><td class="text-end text-success">{{ visit.totals.paid | money }}</td><td></td></tr>
+            <tr><td colspan="3" class="text-end fw-semibold">Còn phải thu</td><td class="text-end fw-bold {{ 'text-danger' if visit.totals.due else '' }}">{{ visit.totals.due | money }}</td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <form class="row g-2 align-items-end" data-api="/api/admin/visits/{{ visit.id }}/items" data-method="POST" data-success-message="Đã thêm dịch vụ">
+          <div class="col-md-5">
+            <label class="form-label" for="itemService">Thêm dịch vụ</label>
+            <select class="form-select" id="itemService" name="serviceId">
+              {% for s in services %}<option value="{{ s.id }}" data-price="{{ s.price }}">{{ s.name }} – {{ s.price | money }}</option>{% endfor %}
+              <option value="">— Dịch vụ khác (tự nhập) —</option>
+            </select>
+            <div class="invalid-feedback" data-error-for="serviceId"></div>
+          </div>
+          <div class="col-md-3" data-custom-name>
+            <label class="form-label" for="itemName">Tên (nếu khác)</label>
+            <input type="text" class="form-control" id="itemName" name="name" maxlength="200">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="itemPrice">Giá</label>
+            <input type="text" class="form-control" id="itemPrice" name="unitPrice" data-money inputmode="numeric" placeholder="theo bảng giá">
+          </div>
+          <div class="col-3 col-md-1">
+            <label class="form-label" for="itemQty">SL</label>
+            <input type="number" class="form-control" id="itemQty" name="quantity" value="1" min="1" max="20">
+          </div>
+          <div class="col-3 col-md-1 d-grid"><button class="btn btn-outline-primary" type="submit" aria-label="Thêm"><i class="bx bx-plus"></i></button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="card-title m-0">Phiếu thu</h5></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <tbody>
+            {% for p in visit.payments %}
+            <tr>
+              <td>{{ p.paidAt | vnDate }}</td>
+              <td><span class="badge bg-label-info">{{ p.method | methodLabel }}</span></td>
+              <td class="small text-muted">{{ p.note or '' }}{% if p.receivedBy %} · {{ p.receivedBy.fullName }}{% endif %}</td>
+              <td class="text-end fw-semibold text-success">{{ p.amount | money }}</td>
+              <td class="text-end">
+                {% if me.role == 'ADMIN' %}
+                <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Xoá phiếu thu"
+                  data-action="/api/admin/payments/{{ p.id }}" data-method="DELETE" data-confirm="Xoá phiếu thu {{ p.amount | money }}?"><i class="bx bx-trash"></i></button>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td class="text-muted text-center py-3">Chưa thu tiền</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if visit.status != 'CANCELLED' %}
+      <div class="card-body border-top">
+        <form class="row g-2 align-items-end" data-api="/api/admin/visits/{{ visit.id }}/payments" data-method="POST" data-success-message="Đã ghi phiếu thu">
+          <div class="col-md-3">
+            <label class="form-label" for="payAmount">Số tiền</label>
+            <input type="text" class="form-control" id="payAmount" name="amount" data-money inputmode="numeric" value="{{ visit.totals.due | money(false) if visit.totals.due else '' }}" required>
+            <div class="invalid-feedback" data-error-for="amount"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="payMethod">Hình thức</label>
+            <select class="form-select" id="payMethod" name="method">{% for key, label in PAYMENT_METHOD %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="payNote">Ghi chú</label>
+            <input type="text" class="form-control" id="payNote" name="note" maxlength="255" placeholder="VD: đặt cọc">
+          </div>
+          <div class="col-md-2 d-grid"><button class="btn btn-success" type="submit"><i class="bx bx-money me-1"></i>Thu</button></div>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    {# ───── Thông tin lượt khám ───── #}
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="card-title m-0">Thông tin lượt khám</h5></div>
+      <div class="card-body">
+        <form class="row g-3" data-api="/api/admin/visits/{{ visit.id }}" data-method="PATCH">
+          <div class="col-md-6">
+            <label class="form-label" for="vConcern">Vấn đề</label>
+            <input type="text" class="form-control" id="vConcern" name="concern" value="{{ visit.concern or '' }}" maxlength="200">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="vSource">Nguồn</label>
+            <select class="form-select" id="vSource" name="source">{% for key, label in VISIT_SOURCE %}<option value="{{ key }}"{% if visit.source == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="vAssigned">Người phụ trách</label>
+            <select class="form-select" id="vAssigned" name="assignedUserId">
+              <option value="">—</option>
+              {% for u in staff %}<option value="{{ u.id }}"{% if visit.assignedUserId == u.id %} selected{% endif %}>{{ u.fullName }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="vRequested">Ngày khách muốn khám</label>
+            <input type="date" class="form-control" id="vRequested" name="requestedDate" value="{{ visit.requestedDate | dateOnly('YYYY-MM-DD') }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="vScheduled">Giờ hẹn</label>
+            <input type="datetime-local" class="form-control" id="vScheduled" name="scheduledAt" value="{{ visit.scheduledAt | vnDate('YYYY-MM-DDTHH:mm') }}">
+            <div class="invalid-feedback" data-error-for="scheduledAt"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="vDiscount">Giảm giá</label>
+            <div class="input-group"><input type="text" class="form-control" id="vDiscount" name="discount" data-money inputmode="numeric" value="{{ visit.discount | money(false) if visit.discount else '' }}"><span class="input-group-text">₫</span></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="vCustomerNote">Ghi chú của khách</label>
+            <textarea class="form-control" id="vCustomerNote" name="customerNote" rows="3" maxlength="1000">{{ visit.customerNote or '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="vInternal">Ghi chú nội bộ (khách không thấy)</label>
+            <textarea class="form-control" id="vInternal" name="internalNote" rows="3" maxlength="2000">{{ visit.internalNote or '' }}</textarea>
+          </div>
+          <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bx bx-save me-1"></i>Lưu thông tin</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="avatar avatar-lg"><span class="avatar-initial rounded-circle bg-label-primary fs-4">{{ c.fullName | first | upper }}</span></div>
+          <div>
+            <a href="/admin/khach-hang/{{ c.id }}" class="fw-semibold fs-5 d-block">{{ c.fullName }}</a>
+            <a href="tel:{{ c.phone }}" class="text-body"><i class="bx bx-phone"></i> {{ c.phone | phone }}</a>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mb-3">
+          <a href="tel:{{ c.phone }}" class="btn btn-sm btn-success flex-fill"><i class="bx bx-phone-call"></i> Gọi</a>
+          <a href="https://zalo.me/{{ c.phone }}" target="_blank" rel="noopener" class="btn btn-sm btn-info flex-fill">Zalo</a>
+        </div>
+        <ul class="list-unstyled small mb-0">
+          {% if c.birthYear %}<li class="mb-1"><i class="bx bx-cake me-1"></i>Năm sinh {{ c.birthYear }}</li>{% endif %}
+          {% if c.address %}<li class="mb-1"><i class="bx bx-map me-1"></i>{{ c.address }}</li>{% endif %}
+          {% if visit.utmSource %}<li class="mb-1"><i class="bx bx-target-lock me-1"></i>{{ visit.utmSource }}{% if visit.utmMedium %} / {{ visit.utmMedium }}{% endif %}{% if visit.utmCampaign %} / {{ visit.utmCampaign }}{% endif %}</li>{% endif %}
+          {% if visit.device %}<li class="mb-1"><i class="bx bx-devices me-1"></i>{{ visit.device }}</li>{% endif %}
+          {% if visit.landingUrl %}<li class="mb-1 text-truncate"><i class="bx bx-link me-1"></i><span title="{{ visit.landingUrl }}">{{ visit.landingUrl }}</span></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="card-title m-0">Lịch sử trạng thái</h5></div>
+      <div class="card-body">
+        <ul class="timeline-simple">
+          {% for log in visit.statusLogs %}
+          <li>
+            <div class="d-flex justify-content-between gap-2"><strong class="text-{{ log.toStatus | statusColor }}">{{ log.toStatus | statusLabel }}</strong><small class="text-muted text-nowrap">{{ log.createdAt | vnDate('HH:mm DD/MM') }}</small></div>
+            <small class="text-muted">{{ log.actor }}{% if log.note %} · {{ log.note }}{% endif %}</small>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h5 class="card-title m-0">Các lần khác của khách</h5></div>
+      <div class="list-group list-group-flush">
+        {% for h in history %}
+          <a href="/admin/lich-hen/{{ h.id }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><span class="fw-semibold">{{ h.code }}</span><br><small class="text-muted">{{ h.visitDate | dateOnly }} · {{ h.concern or '' }}</small></span>
+            <span class="text-end">{{ statusBadge(h.status) }}{% if h.totals.total %}<br><small>{{ h.totals.total | money }}</small>{% endif %}</span>
+          </a>
+        {% else %}
+          <div class="list-group-item text-muted small">Đây là lần đầu khách đặt lịch.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ cspNonce }}">
+  // Chọn dịch vụ có sẵn: ẩn ô tên tự nhập, gợi ý giá theo bảng giá
+  (function () {
+    var select = document.getElementById('itemService');
+    var nameBox = document.querySelector('[data-custom-name]');
+    var price = document.getElementById('itemPrice');
+    function sync() {
+      var opt = select.selectedOptions[0];
+      nameBox.classList.toggle('d-none', Boolean(select.value));
+      price.placeholder = select.value ? Number(opt.dataset.price).toLocaleString('vi-VN') : 'nhập giá';
+    }
+    select.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import pageHero, faqSection, knowledgeLinks %}
+
+{% block content %}
+  {{ pageHero(page.h1, page.lead, crumbs) }}
+  {% include "partials/public/sections/cham-soc.njk" %}
+  
+  {{ faqSection(faqs, 'Câu hỏi thường gặp') }}
+  {{ knowledgeLinks('cham-soc') }}
+  {% include "partials/public/sections/cta-2.njk" %}
+{% endblock %}

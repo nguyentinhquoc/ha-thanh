@@ -1,0 +1,27 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import pageHero, faqSection %}
+
+{% block content %}
+  {{ pageHero(page.h1, page.lead, crumbs) }}
+  {% if groups.length %}
+    {% if groups.length > 1 %}
+    <div class="container">
+      <nav class="chip-nav" aria-label="Chọn chủ đề">
+        {% for group in groups %}
+          <a href="#faq-{{ group.service.slug if group.service else 'chung' }}">{{ group.service.name if group.service else 'Câu hỏi chung' }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+    {% endif %}
+    {% for group in groups %}
+      {% if group.service %}
+        {{ faqSection(group.faqs, group.service.name, true, 'faq-' + group.service.slug, group.service.name | lower, '/dich-vu/' + group.service.slug, 'Xem dịch vụ', 'light-background' if loop.index0 % 2 else '') }}
+      {% else %}
+        {{ faqSection(group.faqs, 'Câu hỏi chung', false, 'faq-chung', '', extraClass='light-background' if loop.index0 % 2 else '') }}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <section class="section"><div class="container text-center text-muted">Chưa có câu hỏi nào. Gọi <a href="tel:{{ site.hotline }}">{{ site.hotlineText }}</a> để được tư vấn.</div></section>
+  {% endif %}
+  {% include "partials/public/sections/cta-2.njk" %}
+{% endblock %}

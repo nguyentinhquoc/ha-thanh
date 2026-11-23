@@ -1,0 +1,163 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import pagination, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Hỏi đáp (FAQ)</h4>
+    <p class="text-muted mb-0">Bật <strong>Nổi bật</strong> để câu hỏi hiện ở trang chủ (tối đa {{ homeLimit }} câu, theo thứ tự). Mọi câu đang hiển thị đều có ở trang <a href="/hoi-dap" target="_blank">/hoi-dap</a>. Chọn <strong>Dịch vụ</strong> để câu hỏi hiện ở trang dịch vụ đó (tối đa {{ serviceLimit }} câu mỗi dịch vụ).</p>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#faqModal" data-fill='{"isActive": true}' data-api-url="/api/admin/faqs" data-api-method="POST" data-title="Thêm câu hỏi">
+    <i class="bx bx-plus me-1"></i>Thêm câu hỏi
+  </button>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><small class="text-muted d-block">Tổng số</small><h4 class="mb-0">{{ stats.total }}</h4></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><small class="text-muted d-block">Đang hiện ở trang chủ</small><h4 class="mb-0 text-primary">{{ homeLimit if stats.featuredOnHome > homeLimit else stats.featuredOnHome }} <small class="fs-6 text-muted">/ {{ homeLimit }}</small></h4></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><small class="text-muted d-block">Đánh dấu nổi bật</small><h4 class="mb-0">{{ stats.featured }}</h4></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><small class="text-muted d-block">Đang ẩn · Thùng rác</small><h4 class="mb-0">{{ stats.hidden }} <small class="fs-6 text-muted">· {{ stats.trash }}</small></h4></div></div></div>
+</div>
+{% if stats.featuredOnHome > homeLimit %}
+  <div class="alert alert-warning">Có {{ stats.featuredOnHome }} câu nổi bật nhưng trang chủ chỉ hiện {{ homeLimit }} câu đầu tiên theo thứ tự. Kéo thả để chọn câu hiện trước.</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body border-bottom">
+    <form method="get" class="row g-2">
+      <div class="col-md-4"><input type="search" class="form-control" name="q" value="{{ query.q }}" placeholder="Tìm câu hỏi hoặc câu trả lời" aria-label="Tìm"></div>
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="filter" aria-label="Lọc">
+          <option value="">Tất cả</option>
+          <option value="featured"{% if query.filter == 'featured' %} selected{% endif %}>Nổi bật</option>
+          <option value="hidden"{% if query.filter == 'hidden' %} selected{% endif %}>Đang ẩn</option>
+          <option value="trash"{% if query.filter == 'trash' %} selected{% endif %}>Thùng rác ({{ stats.trash }})</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <select class="form-select" name="service" aria-label="Dịch vụ">
+          <option value="">Mọi dịch vụ</option>
+          {% for s in serviceOptions %}<option value="{{ s.id }}"{% if query.service == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+          <option value="none"{% if query.service == 'none' %} selected{% endif %}>Câu hỏi chung</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Lọc</button></div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    {% if items.length %}
+    <table class="table">
+      <thead><tr><th style="width: 40px"></th><th>Câu hỏi</th><th>Dịch vụ</th><th class="text-center">Nổi bật</th><th class="text-center">Hiển thị</th><th></th></tr></thead>
+      <tbody id="faqSortable">
+        {% for f in items %}
+        <tr data-id="{{ f.id }}">
+          <td><i class="bx bx-grid-vertical drag-handle fs-4" title="Kéo để sắp xếp"></i></td>
+          <td style="min-width: 300px">
+            <span class="fw-semibold">{{ f.question }}</span>
+            <div class="small text-muted">{{ f.answer | striptags | truncate(140) }}</div>
+          </td>
+          <td>{% if f.servicePage %}<span class="badge bg-label-info">{{ f.servicePage.name }}</span>{% else %}<span class="text-muted small">Chung</span>{% endif %}</td>
+          <td class="text-center">
+            <div class="form-check form-switch d-inline-block">
+              <input class="form-check-input" type="checkbox" aria-label="Nổi bật" data-toggle-url="/api/admin/faqs/{{ f.id }}" data-field="isFeatured" data-message="Đã cập nhật nổi bật"{% if f.isFeatured %} checked{% endif %}>
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="form-check form-switch d-inline-block">
+              <input class="form-check-input" type="checkbox" aria-label="Hiển thị" data-toggle-url="/api/admin/faqs/{{ f.id }}" data-field="isActive" data-message="Đã cập nhật hiển thị"{% if f.isActive %} checked{% endif %}>
+            </div>
+          </td>
+          <td class="text-end text-nowrap">
+            {% if f.deletedAt %}
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action="/api/admin/faqs/{{ f.id }}/restore" data-method="PATCH">Khôi phục</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="/api/admin/faqs/{{ f.id }}/permanent" data-method="DELETE" data-confirm="Xoá vĩnh viễn câu hỏi “{{ f.question }}”? Không thể hoàn tác.">Xoá hẳn</button>
+            {% else %}
+            <button type="button" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa" data-bs-toggle="modal" data-bs-target="#faqModal"
+              data-fill='{{ { question: f.question, answer: f.answer, isFeatured: f.isFeatured, isActive: f.isActive, servicePageId: f.servicePageId or '' } | dump }}'
+              data-api-url="/api/admin/faqs/{{ f.id }}" data-api-method="PATCH" data-title="Sửa câu hỏi"><i class="bx bx-edit"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Chuyển vào thùng rác" data-action="/api/admin/faqs/{{ f.id }}" data-method="DELETE" data-confirm="Chuyển câu hỏi “{{ f.question }}” vào thùng rác?"><i class="bx bx-trash"></i></button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Thùng rác trống' if query.filter == 'trash' else 'Chưa có câu hỏi nào') }}{% endif %}
+  </div>
+  <div class="card-footer">{{ pagination(meta, '/admin/hoi-dap', query) }}</div>
+</div>
+
+<div class="modal fade" id="faqModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form class="modal-content" data-api="/api/admin/faqs" data-method="POST">
+      <div class="modal-header"><h5 class="modal-title" data-modal-title>Thêm câu hỏi</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="faqQuestion">Câu hỏi *</label>
+          <input type="text" class="form-control" id="faqQuestion" name="question" required maxlength="300">
+          <div class="invalid-feedback" data-error-for="question"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="faqAnswer">Câu trả lời *</label>
+          <textarea class="form-control" id="faqAnswer" name="answer" rows="6" required maxlength="5000"></textarea>
+          <div class="invalid-feedback" data-error-for="answer"></div>
+          <div class="form-text">Xuống dòng 2 lần để tách đoạn. Có thể dùng thẻ &lt;strong&gt;, &lt;a href="..."&gt;, &lt;ul&gt;&lt;li&gt;.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="faqService">Dịch vụ <small class="text-muted">(trang dịch vụ hiện câu hỏi này)</small></label>
+          <select class="form-select" id="faqService" name="servicePageId">
+            <option value="">Câu hỏi chung (chỉ ở /hoi-dap và trang chủ nếu nổi bật)</option>
+            {% for s in serviceOptions %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+          </select>
+          <div class="invalid-feedback" data-error-for="servicePageId"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="faqFeatured" name="isFeatured">
+            <label class="form-check-label" for="faqFeatured">Nổi bật (hiện ở trang chủ)</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="faqActive" name="isActive" checked>
+            <label class="form-check-label" for="faqActive">Hiển thị trên website</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/vendor/npm/sortablejs/Sortable.min.js"></script>
+<script nonce="{{ cspNonce }}">
+(function () {
+  var body = document.getElementById('faqSortable');
+  if (!body || !window.Sortable) return;
+  Sortable.create(body, {
+    handle: '.drag-handle',
+    animation: 150,
+    ghostClass: 'sortable-ghost',
+    onEnd: async function (evt) {
+      if (evt.oldIndex === evt.newIndex) return;
+      var ids = Array.from(body.querySelectorAll('tr[data-id]')).map(function (tr) { return tr.dataset.id; });
+      try {
+        await AdminApi.request('/api/admin/faqs/reorder', { method: 'PATCH', body: { ids: ids } });
+        AdminApi.toast('Đã lưu thứ tự');
+      } catch (e) {
+        AdminApi.toast(e.message, 'danger');
+      }
+    }
+  });
+  // Câu trả lời lưu dạng HTML: khi sửa, đổi <p> thành đoạn văn bản dễ đọc
+  var form = document.querySelector('#faqModal form');
+  form.addEventListener('filled', function (e) {
+    var answer = e.detail.answer || '';
+    if (/^(<p>[^<]*(<br>[^<]*)*<\/p>)+$/.test(answer)) {
+      form.answer.value = answer.replace(/<\/p><p>/g, '\n\n').replace(/<br>/g, '\n').replace(/<\/?p>/g, '')
+        .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    }
+  });
+})();
+</script>
+{% endblock %}

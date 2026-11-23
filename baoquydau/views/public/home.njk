@@ -1,0 +1,45 @@
+{% extends "layouts/public.njk" %}
+{% from "partials/public/components.njk" import faqSection, postCard, serviceCards %}
+
+{% block content %}
+  {% include "partials/public/sections/hero-clinic.njk" %}
+
+  {% if services.length %}
+  <section id="dich-vu" class="services-home section light-background">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Dịch vụ tại Phòng khám Ngoại Hà Thành</h2>
+      <p>Bác sĩ chuyên khoa trực tiếp thăm khám, tư vấn riêng tư và báo giá rõ ràng trước khi thực hiện</p>
+    </div>
+    <div class="container">
+      {{ serviceCards(services) }}
+      <div class="text-center mt-4"><a href="/dich-vu" class="btn btn-outline-primary rounded-pill px-4">Tất cả dịch vụ <i class="bi bi-arrow-right"></i></a></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% include "partials/public/sections/about.njk" %}
+  {% include "partials/public/sections/uu-diem.njk" %}
+  {% include "partials/public/sections/cta.njk" %}
+
+  {{ faqSection(faqs) }}
+
+  {% if posts and posts.length %}
+  <section class="latest-posts section light-background" id="bai-viet-moi">
+    <div class="container section-title" data-aos="fade-up">
+      <h2>Bài viết mới</h2>
+      <p>Kiến thức sức khỏe từ bác sĩ Phòng khám Ngoại Hà Thành</p>
+    </div>
+    <div class="container">
+      <div class="row g-4">
+        {% for post in posts %}
+          <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">{{ postCard(post) }}</div>
+        {% endfor %}
+      </div>
+      <div class="text-center mt-4"><a href="/blog" class="btn btn-outline-primary rounded-pill px-4">Xem tất cả bài viết <i class="bi bi-arrow-right"></i></a></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% include "partials/public/sections/cta-2.njk" %}
+  {% include "partials/public/sections/contact.njk" %}
+{% endblock %}

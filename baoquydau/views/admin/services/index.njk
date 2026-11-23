@@ -1,0 +1,73 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Bảng giá thu tiền</h4>
+    <p class="text-muted mb-0">Các mục thu tiền khi thêm vào lượt khám (nội dung trang dịch vụ trên website sửa ở mục <a href="/admin/trang-dich-vu">Trang dịch vụ</a>). Giá được điền sẵn (vẫn sửa được từng lượt). Đổi giá không ảnh hưởng lượt cũ.</p>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#serviceModal" data-fill="{}" data-api-url="/api/admin/services" data-api-method="POST" data-title="Thêm dịch vụ">
+    <i class="bx bx-plus me-1"></i>Thêm dịch vụ
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Thứ tự</th><th>Tên dịch vụ</th><th class="text-end">Giá</th><th class="text-center">Đã dùng</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        {% for s in items %}
+        <tr>
+          <td>{{ s.sortOrder }}</td>
+          <td class="fw-semibold">{{ s.name }}</td>
+          <td class="text-end">{% if s.price %}{{ s.price | money }}{% else %}<span class="badge bg-label-warning">Chưa đặt giá</span>{% endif %}</td>
+          <td class="text-center">{{ s._count.items }}</td>
+          <td>{% if s.isActive %}<span class="badge bg-label-success">Đang dùng</span>{% else %}<span class="badge bg-label-secondary">Ẩn</span>{% endif %}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa" data-bs-toggle="modal" data-bs-target="#serviceModal"
+              data-fill='{{ { name: s.name, price: s.price | money(false), isActive: s.isActive, sortOrder: s.sortOrder } | dump }}'
+              data-api-url="/api/admin/services/{{ s.id }}" data-api-method="PUT" data-title="Sửa dịch vụ"><i class="bx bx-edit"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Xoá"
+              data-action="/api/admin/services/{{ s.id }}" data-method="DELETE" data-confirm="Xoá dịch vụ “{{ s.name }}”? Các lượt khám cũ vẫn giữ tên và giá."><i class="bx bx-trash"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có dịch vụ nào') }}{% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" data-api="/api/admin/services" data-method="POST">
+      <div class="modal-header"><h5 class="modal-title" data-modal-title>Thêm dịch vụ</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="sName">Tên dịch vụ *</label>
+          <input type="text" class="form-control" id="sName" name="name" required maxlength="200">
+          <div class="invalid-feedback" data-error-for="name"></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-7">
+            <label class="form-label" for="sPrice">Giá *</label>
+            <div class="input-group"><input type="text" class="form-control" id="sPrice" name="price" data-money inputmode="numeric" required><span class="input-group-text">₫</span></div>
+            <div class="invalid-feedback" data-error-for="price"></div>
+          </div>
+          <div class="col-5">
+            <label class="form-label" for="sOrder">Thứ tự</label>
+            <input type="number" class="form-control" id="sOrder" name="sortOrder" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-check form-switch mt-3">
+          <input class="form-check-input" type="checkbox" id="sActive" name="isActive" checked>
+          <label class="form-check-label" for="sActive">Đang dùng (hiện trong ô chọn dịch vụ)</label>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

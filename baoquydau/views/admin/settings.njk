@@ -1,0 +1,103 @@
+{% extends "layouts/admin.njk" %}
+
+{% block content %}
+<h4 class="fw-bold mb-1">Cài đặt & Telegram</h4>
+<p class="text-muted mb-4">Bot token, nhóm nhận tin, giờ gửi nhắc lịch / báo cáo được cấu hình trong file <code>.env</code> trên máy chủ (không lưu trong trình duyệt).</p>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0"><i class="bx bxl-telegram me-1"></i>Telegram</h5>
+        {% if telegram.enabled %}<span class="badge bg-label-success">Đang bật</span>{% else %}<span class="badge bg-label-danger">Chưa cấu hình</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">Nhóm nhận tin</dt><dd class="col-sm-8">{{ telegram.chatIds | join(', ') or '—' }}</dd>
+          <dt class="col-sm-4">Nhắc lịch hẹn</dt><dd class="col-sm-8"><code>{{ telegram.reminderCron }}</code> (giờ Việt Nam)</dd>
+          <dt class="col-sm-4">Báo cáo cuối ngày</dt><dd class="col-sm-8"><code>{{ telegram.reportCron }}</code> (giờ Việt Nam)</dd>
+          <dt class="col-sm-4">Webhook (nút bấm)</dt>
+          <dd class="col-sm-8">
+            {% if telegram.webhookOk %}<span class="text-success">Đã đăng ký</span> · {{ telegram.webhook.url }}
+            {% elif telegram.webhook and telegram.webhook.url %}<span class="text-danger fw-semibold">Đang trỏ SAI địa chỉ: {{ telegram.webhook.url }}</span> – có thể token bot bị người khác dùng. Bấm “Đăng ký webhook” để đặt lại (server production tự đặt lại sau tối đa 10 phút).
+            {% else %}<span class="text-warning">Chưa đăng ký</span> – cần cho nút “Đã gọi/Không nghe…” và lệnh /lichhen, /baocao (server production tự đăng ký khi khởi động){% endif %}
+            {% if telegram.webhook and telegram.webhook.last_error_message %}<br><span class="text-danger">Lỗi gần nhất{% if telegram.webhookDate %} ({{ telegram.webhookDate }}){% endif %}: {{ telegram.webhook.last_error_message }}</span>{% endif %}
+          </dd>
+        </dl>
+        <hr>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-primary" data-action="/api/admin/telegram/test" data-success="none"><i class="bx bx-send me-1"></i>Gửi tin thử</button>
+          <button type="button" class="btn btn-outline-primary" data-action="/api/admin/telegram/reminder" data-success="none"><i class="bx bx-alarm me-1"></i>Gửi nhắc lịch ngay</button>
+          <button type="button" class="btn btn-outline-primary" data-action="/api/admin/telegram/report" data-success="none"><i class="bx bx-bar-chart-alt-2 me-1"></i>Gửi báo cáo hôm nay</button>
+          <button type="button" class="btn btn-outline-secondary" data-action="/api/admin/telegram/webhook" data-confirm="Đăng ký webhook tới {{ telegram.webhookUrl }}?" data-danger="false"><i class="bx bx-link me-1"></i>Đăng ký webhook</button>
+        </div>
+        <p class="small text-muted mt-3 mb-0">Trong nhóm Telegram gõ <code>/lichhen</code> để xem lịch hôm nay, <code>/baocao</code> để xem báo cáo ngày.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title m-0">Hàng đợi tin Telegram</h5></div>
+      <div class="card-body">
+        <div class="row text-center g-2 mb-3">
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="d-block text-muted">Đã gửi</small><strong class="text-success">{{ counts.SENT or 0 }}</strong></div></div>
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="d-block text-muted">Đang chờ</small><strong class="text-warning">{{ counts.PENDING or 0 }}</strong></div></div>
+          <div class="col-4"><div class="bg-lighter rounded p-2"><small class="d-block text-muted">Lỗi</small><strong class="text-danger">{{ counts.FAILED or 0 }}</strong></div></div>
+        </div>
+        <p class="small text-muted mb-0">Tin lỗi mạng tự gửi lại tối đa 6 lần (10 giây → ~13 phút). Lỗi do dữ liệu (sai nhóm, bot bị chặn) dừng ngay và hiện bên dưới.</p>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title m-0">TikTok Events API</h5>
+        {% if tiktok.enabled %}<span class="badge bg-label-success">Đang bật{% if tiktok.testMode %} · chế độ thử{% endif %}</span>{% else %}<span class="badge bg-label-secondary">Chưa có token</span>{% endif %}
+      </div>
+      <div class="card-body small">Pixel: <code>{{ tiktok.pixel or '—' }}</code>. Gửi Lead khi có booking, ViewContent / Contact khi khách xem trang, bấm gọi / Zalo.</div>
+    </div>
+  </div>
+</div>
+
+{% if failed.length %}
+<div class="card mb-4">
+  <div class="card-header"><h5 class="card-title m-0 text-danger">Tin gửi lỗi</h5></div>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Lúc</th><th>Loại</th><th>Nhóm</th><th>Lỗi</th><th></th></tr></thead>
+      <tbody>
+        {% for m in failed %}
+        <tr>
+          <td class="text-nowrap">{{ m.createdAt | vnDate }}</td>
+          <td>{{ m.kind }}</td>
+          <td>{{ m.chatId }}</td>
+          <td class="small text-danger">{{ m.lastError }}</td>
+          <td class="text-end"><button type="button" class="btn btn-sm btn-outline-primary" data-action="/api/admin/telegram/outbox/{{ m.id }}/retry">Gửi lại</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><h5 class="card-title m-0">Tin gần đây</h5></div>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Lúc</th><th>Loại</th><th>Trạng thái</th><th>Lần thử</th><th>Nội dung</th></tr></thead>
+      <tbody>
+        {% for m in recent %}
+        <tr>
+          <td class="text-nowrap">{{ m.createdAt | vnDate }}</td>
+          <td>{{ m.kind }}</td>
+          <td><span class="badge bg-label-{{ 'success' if m.status == 'SENT' else ('warning' if m.status == 'PENDING' else 'danger') }}">{{ m.status }}</span></td>
+          <td>{{ m.attempts }}</td>
+          <td class="small text-muted" style="max-width: 420px">{{ m.text | striptags | truncate(120) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted text-center py-3">Chưa có tin nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

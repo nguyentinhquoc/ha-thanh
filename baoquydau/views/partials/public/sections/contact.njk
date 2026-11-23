@@ -1,0 +1,145 @@
+<!-- Liên hệ Section -->
+<section id="dat-lich" class="contact section light-background">
+
+  <!-- Section Title -->
+  <div class="container section-title" data-aos="fade-up">
+    <h2>{{ ('Đặt lịch tư vấn ' + (bookingService.name | lower)) if bookingService else 'Đặt lịch khám' }}</h2>
+    <p>Để lại thông tin, phòng khám sẽ gọi lại tư vấn trong giờ làm việc</p>
+  </div><!-- End Section Title -->
+
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-5">
+        <div class="info-box" data-aos="fade-up" data-aos-delay="200">
+          <h3>Thông tin liên hệ</h3>
+          <p>Phòng khám Ngoại Hà Thành – Chọn nghề y, Trọn y đức.</p>
+
+          <div class="info-item" data-aos="fade-up" data-aos-delay="300">
+            <div class="icon-box">
+              <i class="bi bi-geo-alt"></i>
+            </div>
+            <div class="content">
+              <h4>Địa chỉ</h4>
+              <p>Số 52, Đường Tuệ Tĩnh, Phường Nam Thành, TP. Ninh Bình</p>
+            </div>
+          </div>
+
+          <div class="info-item" data-aos="fade-up" data-aos-delay="400">
+            <div class="icon-box">
+              <i class="bi bi-telephone"></i>
+            </div>
+            <div class="content">
+              <h4>Hotline</h4>
+              <p><a href="tel:0913176135">0913 176 135</a></p>
+              <p><a href="tel:0983816626">098 381 66 26</a></p>
+            </div>
+          </div>
+
+          <div class="info-item" data-aos="fade-up" data-aos-delay="500">
+            <div class="icon-box">
+              <i class="bi bi-envelope"></i>
+            </div>
+            <div class="content">
+              <h4>Email</h4>
+              <p><a href="mailto:phongkhamngoaihathanh@gmail.com">phongkhamngoaihathanh<wbr>@gmail.com</a></p>
+            </div>
+          </div>
+
+          <div class="info-item" data-aos="fade-up" data-aos-delay="600">
+            <div class="icon-box">
+              <i class="bi bi-clock"></i>
+            </div>
+            <div class="content">
+              <h4>Giờ làm việc</h4>
+              <p>Thứ 2 – Thứ 6: 8h00 – 22h00</p>
+              <p>Thứ 7 – Chủ nhật: 8h00 – 21h00</p>
+            </div>
+          </div>
+
+          <div class="map mt-4">
+            <iframe src="https://www.google.com/maps?q=S%E1%BB%91%2052%20%C4%90%C6%B0%E1%BB%9Dng%20Tu%E1%BB%87%20T%C4%A9nh%2C%20Nam%20Th%C3%A0nh%2C%20Ninh%20B%C3%ACnh&amp;output=embed" title="Bản đồ Phòng khám Ngoại Hà Thành" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="contact-form" data-aos="fade-up" data-aos-delay="300">
+          <h3>Đăng ký tư vấn</h3>
+          <p>Bác sĩ sẽ liên hệ lại để tư vấn và hẹn lịch phù hợp. Thông tin của bạn được giữ kín.</p>
+
+          <form id="booking-form" class="booking-form" novalidate>
+            <!-- Ô bẫy bot: người thật không nhìn thấy, bot điền vào thì bị bỏ qua -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="row gy-3">
+
+              <div class="col-md-6">
+                <label class="form-label" for="ho_ten">Họ và tên *</label>
+                <input id="ho_ten" type="text" name="ho_ten" class="form-control" placeholder="Nguyễn Văn A" autocomplete="name" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="so_dien_thoai">Số điện thoại *</label>
+                <input id="so_dien_thoai" type="tel" name="so_dien_thoai" class="form-control" placeholder="09xx xxx xxx" autocomplete="tel" inputmode="tel" pattern="(\+84|0)[\s.]?\d([\s.]?\d){8}" required>
+              </div>
+
+              {% if bookingService %}
+              {# Trang dịch vụ: dịch vụ đã chọn sẵn, vấn đề lấy theo dịch vụ #}
+              <input type="hidden" name="dich_vu" value="{{ bookingService.slug }}" data-service-name="{{ bookingService.name }}">
+              <div class="col-md-6">
+                <label class="form-label" for="van_de">Vấn đề cần tư vấn</label>
+                <select id="van_de" name="van_de" class="form-select">
+                  {% for concern in bookingService.concerns %}<option value="{{ concern }}">{{ concern }}</option>{% endfor %}
+                  <option value="{{ bookingService.name }}">Tư vấn chung về {{ bookingService.name | lower }}</option>
+                  <option value="Khác">Vấn đề khác</option>
+                </select>
+              </div>
+              {% else %}
+              <div class="col-md-6">
+                <label class="form-label" for="dich_vu">Dịch vụ cần tư vấn</label>
+                <select id="dich_vu" name="dich_vu" class="form-select" data-service-select>
+                  <option value="">Chưa rõ – cần bác sĩ tư vấn</option>
+                  {% for svc in navServices() %}<option value="{{ svc.slug }}" data-concerns="{{ svc.concerns | join('|') }}">{{ svc.name }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="van_de">Vấn đề cần tư vấn</label>
+                <select id="van_de" name="van_de" class="form-select" data-concern-select>
+                  <option value="Tư vấn chung">Tư vấn chung</option>
+                </select>
+              </div>
+              {% endif %}
+
+              <div class="col-md-6">
+                <label class="form-label" for="ngay_hen">Ngày muốn khám</label>
+                <input id="ngay_hen" type="date" name="ngay_hen" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label" for="ghi_chu">Ghi chú</label>
+                <textarea id="ghi_chu" name="ghi_chu" class="form-control" rows="4" placeholder="Mô tả ngắn tình trạng hoặc khung giờ thuận tiện"></textarea>
+              </div>
+
+              <div class="col-12 text-center">
+                <div class="loading">Đang gửi...</div>
+                <div class="error-message"></div>
+                <div class="sent-message">Đã nhận thông tin! Phòng khám sẽ gọi lại cho bạn sớm.</div>
+
+                <button type="submit" class="btn"><i class="bi bi-calendar2-check"></i> Gửi đăng ký</button>
+                <p class="form-privacy"><i class="bi bi-lock-fill"></i> Thông tin của bạn được giữ kín.</p>
+              </div>
+
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</section><!-- /Liên hệ Section -->

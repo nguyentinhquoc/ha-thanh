@@ -1,0 +1,45 @@
+{# Modal thêm/sửa danh mục hoặc thẻ. Biến: kind ('category' | 'tag') #}
+<div class="modal fade" id="taxonomyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" data-api="" data-method="POST">
+      <div class="modal-header"><h5 class="modal-title" data-modal-title></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="txName">Tên *</label>
+          <input type="text" class="form-control" id="txName" name="name" required maxlength="100">
+          <div class="invalid-feedback" data-error-for="name"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txSlug">Slug</label>
+          <div class="input-group">
+            <span class="input-group-text">{{ '/blog/danh-muc/' if kind == 'category' else '/blog/the/' }}</span>
+            <input type="text" class="form-control" id="txSlug" name="slug" maxlength="120" placeholder="tự tạo từ tên">
+          </div>
+          <div class="invalid-feedback" data-error-for="slug"></div>
+          <div class="form-text">Đổi slug: đường dẫn cũ tự chuyển hướng 301.</div>
+        </div>
+        {% if kind == 'category' %}
+        <div class="mb-3">
+          <label class="form-label" for="txDesc">Mô tả <small class="text-muted">(hiện đầu trang danh mục)</small></label>
+          <textarea class="form-control" id="txDesc" name="description" rows="2" maxlength="1000"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="txSeoTitle">SEO title</label>
+          <input type="text" class="form-control" id="txSeoTitle" name="seoTitle" maxlength="120" placeholder="Để trống = tên danh mục | Blog Ngoại Hà Thành">
+        </div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="txSeoDesc">Meta description</label>
+          <textarea class="form-control" id="txSeoDesc" name="seoDescription" rows="2" maxlength="300"></textarea>
+        </div>
+        {% if kind == 'category' %}
+        <div>
+          <label class="form-label" for="txOrder">Thứ tự</label>
+          <input type="number" class="form-control" id="txOrder" name="sortOrder" value="0" min="0">
+        </div>
+        {% endif %}
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>

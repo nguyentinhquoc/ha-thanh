@@ -1,0 +1,110 @@
+{# Thêm khách vãng lai / khách gọi điện đặt hẹn – mở được từ mọi trang admin #}
+<div class="modal fade" id="walkInModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" id="walkInForm" data-api="/api/admin/visits" data-method="POST" data-custom novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bx bx-user-plus me-1"></i>Thêm khách vãng lai / lịch hẹn</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger d-none" data-form-error></div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="wiPhone">Số điện thoại *</label>
+            <input type="tel" class="form-control" id="wiPhone" name="phone" placeholder="09xx xxx xxx" inputmode="tel" autocomplete="off" required>
+            <div class="invalid-feedback" data-error-for="phone"></div>
+            <div class="form-text" data-customer-hint></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="wiName">Họ tên *</label>
+            <input type="text" class="form-control" id="wiName" name="fullName" required>
+            <div class="invalid-feedback" data-error-for="fullName"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="wiBirth">Năm sinh</label>
+            <input type="number" class="form-control" id="wiBirth" name="birthYear" min="1920" max="2100" placeholder="1990">
+            <div class="invalid-feedback" data-error-for="birthYear"></div>
+          </div>
+          <div class="col-md-9">
+            <label class="form-label" for="wiAddress">Địa chỉ</label>
+            <input type="text" class="form-control" id="wiAddress" name="address">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="wiService">Dịch vụ</label>
+            <select class="form-select" id="wiService" name="servicePageId">
+              <option value="">— Chưa rõ / khác —</option>
+              {% for svc in navServices() %}<option value="{{ svc.id }}">{{ svc.name }}</option>{% endfor %}
+            </select>
+            <div class="invalid-feedback" data-error-for="servicePageId"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="wiConcern">Vấn đề</label>
+            <input type="text" class="form-control" id="wiConcern" name="concern" list="wiConcernList" placeholder="VD: Tê bì ngón tay">
+            <datalist id="wiConcernList">
+              {% for svc in navServices() %}{% for concern in svc.concerns %}<option value="{{ concern }}">{% endfor %}{% endfor %}<option value="Tái khám">
+            </datalist>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="wiSource">Nguồn</label>
+            <select class="form-select" id="wiSource" name="source">
+              {% for key, label in VISIT_SOURCE %}{% if key != 'WEB' %}<option value="{{ key }}">{{ label }}</option>{% endif %}{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="wiStatus">Trạng thái</label>
+            <select class="form-select" id="wiStatus" name="status">
+              <option value="ARRIVED">Đã đến – chờ khám</option>
+              <option value="IN_PROGRESS">Đang khám</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="SCHEDULED">Hẹn ngày khác</option>
+            </select>
+          </div>
+          <div class="col-md-6 d-none" data-wi-scheduled>
+            <label class="form-label" for="wiScheduledAt">Giờ hẹn *</label>
+            <input type="datetime-local" class="form-control" id="wiScheduledAt" name="scheduledAt">
+            <div class="invalid-feedback" data-error-for="scheduledAt"></div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0">Dịch vụ</h6>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-wi-add-item><i class="bx bx-plus"></i> Thêm dịch vụ</button>
+        </div>
+        <div data-wi-items class="vstack gap-2"></div>
+        <p class="text-muted small mb-0 mt-1" data-wi-no-items>Chưa chọn dịch vụ (có thể thêm sau trong trang chi tiết).</p>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label" for="wiDiscount">Giảm giá</label>
+            <div class="input-group"><input type="text" class="form-control" id="wiDiscount" name="discount" data-money inputmode="numeric" placeholder="0"><span class="input-group-text">₫</span></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="wiPay">Thu ngay</label>
+            <div class="input-group"><input type="text" class="form-control" id="wiPay" name="paymentAmount" data-money inputmode="numeric" placeholder="0"><span class="input-group-text">₫</span></div>
+            <div class="invalid-feedback" data-error-for="paymentAmount"></div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="wiMethod">Hình thức</label>
+            <select class="form-select" id="wiMethod" name="paymentMethod">
+              {% for key, label in PAYMENT_METHOD %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <div class="d-flex justify-content-between bg-lighter rounded p-2">
+              <span>Tổng tiền dịch vụ sau giảm giá:</span><strong data-wi-total>0 ₫</strong>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="wiNote">Ghi chú nội bộ</label>
+            <textarea class="form-control" id="wiNote" name="internalNote" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i>Lưu lượt khám</button>
+      </div>
+    </form>
+  </div>
+</div>

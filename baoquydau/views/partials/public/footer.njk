@@ -1,0 +1,74 @@
+<footer id="footer" class="footer">
+
+  <div class="container footer-top">
+    <div class="row gy-4">
+      <div class="col-lg-4 col-md-6 footer-about">
+        <a href="/" class="logo d-flex align-items-center">
+          <img src="{{ site.logo }}" alt="Logo {{ site.name }}" width="44" height="44" loading="lazy">
+          <span class="sitename">{{ site.name }}</span>
+        </a>
+        <div class="footer-contact pt-3">
+          <p>{{ site.streetAddress }}</p>
+          <p>TP. {{ site.locality }}</p>
+          <p class="mt-3"><strong>Hotline:</strong> <a href="tel:{{ site.hotline }}">{{ site.hotlineText }}</a> – <a href="tel:{{ site.hotline2 }}">{{ site.hotline2Text }}</a></p>
+          <p><strong>Email:</strong> <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+        </div>
+        <div class="social-links d-flex mt-4">
+          <a href="{{ site.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="{{ site.messenger }}" target="_blank" rel="noopener" aria-label="Messenger"><i class="bi bi-messenger"></i></a>
+          <a href="{{ site.zalo }}" target="_blank" rel="noopener" aria-label="Zalo"><span class="zalo-text">Zalo</span></a>
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-3 col-6 footer-links">
+        <h4>Liên kết nhanh</h4>
+        <ul>
+          <li><a href="/gioi-thieu">Giới thiệu</a></li>
+          <li><a href="/dich-vu">Tất cả dịch vụ</a></li>
+          <li><a href="/chi-phi">Chi phí</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="/hoi-dap">Hỏi đáp</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-3 col-6 footer-links">
+        <h4>Dịch vụ</h4>
+        <ul>
+          {% for svc in navServices() %}<li><a href="/dich-vu/{{ svc.slug }}">{{ svc.menuLabel }}</a></li>{% endfor %}
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6 footer-links">
+        <h4>Giờ làm việc</h4>
+        <ul class="footer-hours">
+          {% for line in site.hours %}<li><i class="bi bi-clock"></i> {{ line }}</li>{% endfor %}
+        </ul>
+        <a href="/lien-he" class="btn-footer-cta">Đặt lịch khám</a>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="container copyright text-center mt-4">
+    <p>© {{ currentYear() }} <strong class="px-1 sitename">{{ site.name }}</strong> – {{ site.slogan | replace(' – ', ', ') }}.</p>
+    <p class="disclaimer">Thông tin trên website chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.</p>
+    <div class="credits">Designed by <strong>WaveBear</strong></div>
+  </div>
+
+</footer>
+
+<!-- Liên hệ nhanh (máy tính) -->
+<div class="floating-contact" aria-label="Liên hệ nhanh">
+  <a href="{{ site.zalo }}" target="_blank" rel="noopener" class="fc-btn fc-zalo" aria-label="Chat Zalo"><span class="zalo-text">Zalo</span></a>
+  <a href="{{ site.messenger }}" target="_blank" rel="noopener" class="fc-btn fc-messenger" aria-label="Chat Messenger"><i class="bi bi-messenger"></i></a>
+  <a href="tel:{{ site.hotline }}" class="fc-btn fc-phone" aria-label="Gọi {{ site.hotlineText }}"><i class="bi bi-telephone-fill"></i><span class="fc-label">{{ site.hotlineText }}</span></a>
+</div>
+
+<!-- Thanh liên hệ dưới cùng (điện thoại) -->
+<nav class="mobile-cta-bar" aria-label="Liên hệ nhanh">
+  <a href="tel:{{ site.hotline }}" class="mcb-call"><i class="bi bi-telephone-fill"></i><span>Gọi ngay</span></a>
+  <a href="{{ site.zalo }}" target="_blank" rel="noopener" class="mcb-zalo"><span class="zalo-text">Zalo</span><span>Chat Zalo</span></a>
+  <a href="/lien-he" class="mcb-book"><i class="bi bi-calendar2-check"></i><span>Đặt lịch</span></a>
+</nav>
+
+<a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Lên đầu trang"><i class="bi bi-arrow-up-short"></i></a>

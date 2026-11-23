@@ -1,0 +1,16 @@
+{% extends "layouts/public.njk" %}
+
+{% block content %}
+<section class="page-hero section error-page">
+  <div class="container text-center" data-aos="fade-up">
+    <p class="error-code">{{ status }}</p>
+    <h1>{{ seo.title }}</h1>
+    <p class="page-hero-lead">{{ message }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <a href="/" class="btn btn-primary rounded-pill px-4">Về trang chủ</a>
+      <a href="/blog" class="btn btn-outline-primary rounded-pill px-4">Đọc blog</a>
+      <a href="tel:{{ site.hotline }}" class="btn btn-outline-danger rounded-pill px-4"><i class="bi bi-telephone-fill"></i> {{ site.hotlineText }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

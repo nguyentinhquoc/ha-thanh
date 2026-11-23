@@ -1,0 +1,44 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import empty %}
+
+{% block content %}
+{% set kind = 'tag' %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Thẻ bài viết</h4>
+    <p class="text-muted mb-0">Thẻ được tạo tự động khi viết bài; ở đây để đổi tên, slug, mô tả SEO hoặc xoá thẻ thừa.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2"><input type="search" class="form-control" name="q" value="{{ query.q }}" placeholder="Tìm thẻ" aria-label="Tìm thẻ"></form>
+    <button type="button" class="btn btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#taxonomyModal" data-fill="{}" data-api-url="/api/admin/tags" data-api-method="POST" data-title="Thêm thẻ">
+      <i class="bx bx-plus me-1"></i>Thêm thẻ
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Tên</th><th>Đường dẫn</th><th class="text-center">Số bài</th><th></th></tr></thead>
+      <tbody>
+        {% for t in items %}
+        <tr>
+          <td class="fw-semibold">#{{ t.name }}</td>
+          <td><a href="/blog/the/{{ t.slug }}" target="_blank" rel="noopener">/blog/the/{{ t.slug }}</a></td>
+          <td class="text-center"><a href="/admin/bai-viet?tag={{ t.id }}" class="badge bg-label-primary">{{ t._count.posts }}</a></td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa" data-bs-toggle="modal" data-bs-target="#taxonomyModal"
+              data-fill='{{ { name: t.name, slug: t.slug, seoDescription: t.seoDescription } | dump }}'
+              data-api-url="/api/admin/tags/{{ t.id }}" data-api-method="PUT" data-title="Sửa thẻ"><i class="bx bx-edit"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Xoá" data-action="/api/admin/tags/{{ t.id }}" data-method="DELETE" data-confirm="Xoá thẻ “{{ t.name }}”? Bài viết vẫn giữ nguyên, chỉ bỏ thẻ."><i class="bx bx-trash"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có thẻ nào') }}{% endif %}
+  </div>
+</div>
+{% include "admin/posts/taxonomy-modal.njk" %}
+{% endblock %}

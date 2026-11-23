@@ -1,0 +1,37 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusBadge, pagination, empty %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Khách hàng</h4>
+    <p class="text-muted mb-0">Mỗi số điện thoại là một hồ sơ; khách đặt lại được nhận ra tự động.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <input type="search" class="form-control" name="q" value="{{ query.q }}" placeholder="Tên hoặc SĐT" aria-label="Tìm khách hàng">
+    <button class="btn btn-primary" type="submit" aria-label="Tìm"><i class="bx bx-search"></i></button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Khách hàng</th><th>Năm sinh</th><th class="text-center">Lượt khám</th><th>Gần nhất</th><th class="text-end">Đã chi</th></tr></thead>
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td><a href="/admin/khach-hang/{{ c.id }}" class="fw-semibold">{{ c.fullName }}</a><br><a href="tel:{{ c.phone }}" class="small text-muted">{{ c.phone | phone }}</a></td>
+          <td>{{ c.birthYear or '—' }}</td>
+          <td class="text-center"><span class="badge bg-label-primary">{{ c._count.visits }}</span></td>
+          <td>{% if c.lastVisit %}{{ c.lastVisit.createdAt | vnDate('DD/MM/YYYY') }} {{ statusBadge(c.lastVisit.status) }}{% else %}—{% endif %}</td>
+          <td class="text-end">{{ c.totalPaid | money }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có khách hàng nào') }}{% endif %}
+  </div>
+  <div class="card-footer">{{ pagination(meta, '/admin/khach-hang', query) }}</div>
+</div>
+{% endblock %}

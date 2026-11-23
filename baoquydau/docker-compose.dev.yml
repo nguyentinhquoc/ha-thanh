@@ -1,0 +1,26 @@
+# Chỉ chạy MySQL cho máy dev: docker compose -f docker-compose.dev.yml up -d
+# Cổng 3307 ở máy (tránh đụng MySQL/XAMPP nếu đã cài sẵn ở 3306).
+services:
+  db:
+    image: mysql:8.4
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci']
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hathanh
+      MYSQL_USER: hathanh
+      MYSQL_PASSWORD: hathanh
+      TZ: UTC
+    ports:
+      - '3307:3306'
+    volumes:
+      - mysqldata-dev:/var/lib/mysql
+      # Tạo DB test + cấp quyền tạo shadow database cho `prisma migrate dev` (chỉ chạy lần đầu khởi tạo)
+      - ./docker/mysql-dev-init.sql:/docker-entrypoint-initdb.d/01-dev.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -proot --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mysqldata-dev:

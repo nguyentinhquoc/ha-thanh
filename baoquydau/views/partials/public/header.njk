@@ -1,0 +1,46 @@
+<header id="header" class="header d-flex align-items-center fixed-top">
+  <div class="header-container container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+    <a href="/" class="logo d-flex align-items-center me-auto me-xl-0">
+      <img src="{{ site.logo }}" alt="Logo {{ site.name }}" width="44" height="44">
+      <span class="sitename">{{ site.shortName }}</span>
+    </a>
+
+    <nav id="navmenu" class="navmenu" aria-label="Menu chính">
+      <ul>
+        {% for item in nav %}
+          {% set active = navKey == item.key %}
+          {% if item.key == 'dich-vu' %}
+            <li class="dropdown">
+              <a href="{{ item.href }}"{% if active %} class="active"{% endif %}><span>{{ item.label }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul class="nav-services">
+                {% for svc in navServices() %}
+                  {% set svcHref = '/dich-vu/' + svc.slug %}
+                  {% set svcActive = currentPath == svcHref or currentPath.indexOf(svcHref + '/') == 0 %}
+                  <li><a href="{{ svcHref }}" class="nav-service-link{% if svcActive %} active{% endif %}"{% if svcActive %} aria-current="page"{% endif %}><i class="bi {{ svc.icon }}" aria-hidden="true"></i><span>{{ svc.menuLabel }}</span></a></li>
+                {% endfor %}
+                {% set allActive = currentPath == '/dich-vu' %}
+                <li class="nav-services-all"><a href="/dich-vu" class="nav-service-link{% if allActive %} active{% endif %}"{% if allActive %} aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>Tất cả dịch vụ</span></a></li>
+              </ul>
+            </li>
+          {% elif item.children %}
+            <li class="dropdown">
+              <a href="{{ item.href }}"{% if active %} class="active"{% endif %}><span>{{ item.label }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                {% for child in item.children %}
+                  <li><a href="{{ child.href }}"{% if currentPath == child.href %} class="active" aria-current="page"{% endif %}>{{ child.label }}</a></li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% else %}
+            <li><a href="{{ item.href }}"{% if active %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list" role="button" aria-label="Mở menu"></i>
+    </nav>
+
+    <a class="btn-getstarted" href="/lien-he">Đặt lịch khám</a>
+
+  </div>
+</header>

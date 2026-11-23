@@ -1,0 +1,24 @@
+{# Thẻ SEO cho mọi trang public. Biến seo: title, description, canonical, image, type, robots, prev, next, publishedTime, modifiedTime #}
+{% set seoTitle = seo.title or site.name %}
+{% set seoImage = (seo.image or site.ogImage) | absUrl %}
+<title>{{ seoTitle }}</title>
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+<meta name="robots" content="{{ seo.robots or 'index, follow, max-image-preview:large' }}">
+{% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical | absUrl }}">{% endif %}
+{% if seo.prev %}<link rel="prev" href="{{ seo.prev | absUrl }}">{% endif %}
+{% if seo.next %}<link rel="next" href="{{ seo.next | absUrl }}">{% endif %}
+
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:type" content="{{ seo.type or 'website' }}">
+<meta property="og:title" content="{{ seoTitle }}">
+{% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
+{% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical | absUrl }}">{% endif %}
+<meta property="og:image" content="{{ seoImage }}">
+{% if seo.publishedTime %}<meta property="article:published_time" content="{{ seo.publishedTime | isoDate }}">{% endif %}
+{% if seo.modifiedTime %}<meta property="article:modified_time" content="{{ seo.modifiedTime | isoDate }}">{% endif %}
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seoTitle }}">
+{% if seo.description %}<meta name="twitter:description" content="{{ seo.description }}">{% endif %}
+<meta name="twitter:image" content="{{ seoImage }}">

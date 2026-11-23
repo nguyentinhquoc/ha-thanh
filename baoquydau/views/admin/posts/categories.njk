@@ -1,0 +1,42 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import empty %}
+
+{% block content %}
+{% set kind = 'category' %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Danh mục bài viết</h4>
+    <p class="text-muted mb-0">Mỗi bài thuộc 1 danh mục. Trang danh mục có SEO riêng và phân trang.</p>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#taxonomyModal" data-fill="{}" data-api-url="/api/admin/categories" data-api-method="POST" data-title="Thêm danh mục">
+    <i class="bx bx-plus me-1"></i>Thêm danh mục
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-responsive text-nowrap">
+    {% if items.length %}
+    <table class="table table-hover">
+      <thead><tr><th>Thứ tự</th><th>Tên</th><th>Đường dẫn</th><th class="text-center">Số bài</th><th></th></tr></thead>
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td>{{ c.sortOrder }}</td>
+          <td><span class="fw-semibold">{{ c.name }}</span>{% if c.description %}<br><small class="text-muted cell-truncate d-inline-block">{{ c.description }}</small>{% endif %}</td>
+          <td><a href="/blog/danh-muc/{{ c.slug }}" target="_blank" rel="noopener">/blog/danh-muc/{{ c.slug }}</a></td>
+          <td class="text-center"><a href="/admin/bai-viet?category={{ c.id }}" class="badge bg-label-primary">{{ c._count.posts }}</a></td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-icon btn-text-primary" aria-label="Sửa" data-bs-toggle="modal" data-bs-target="#taxonomyModal"
+              data-fill='{{ { name: c.name, slug: c.slug, description: c.description, seoTitle: c.seoTitle, seoDescription: c.seoDescription, sortOrder: c.sortOrder } | dump }}'
+              data-api-url="/api/admin/categories/{{ c.id }}" data-api-method="PUT" data-title="Sửa danh mục"><i class="bx bx-edit"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" aria-label="Xoá" data-action="/api/admin/categories/{{ c.id }}" data-method="DELETE" data-confirm="Xoá danh mục “{{ c.name }}”?"><i class="bx bx-trash"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}{{ empty('Chưa có danh mục nào') }}{% endif %}
+  </div>
+</div>
+{% include "admin/posts/taxonomy-modal.njk" %}
+{% endblock %}

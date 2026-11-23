@@ -1,0 +1,49 @@
+{% extends "layouts/admin.njk" %}
+{% from "partials/admin/macros.njk" import statusMenu %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Bảng theo ngày</h4>
+    <p class="text-muted mb-0">{{ dateLabel }} · {{ total }} lượt khám{% if me.role == 'ADMIN' %} · đã thu <strong class="text-success">{{ revenue | money }}</strong>{% endif %}</p>
+  </div>
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+    <a href="?d={{ prevKey }}" class="btn btn-outline-secondary" aria-label="Ngày trước"><i class="bx bx-chevron-left"></i></a>
+    <input type="date" name="d" value="{{ dateKey }}" class="form-control" style="width: 170px" data-autosubmit aria-label="Chọn ngày">
+    <a href="?d={{ nextKey }}" class="btn btn-outline-secondary" aria-label="Ngày sau"><i class="bx bx-chevron-right"></i></a>
+    {% if not isToday %}<a href="/admin/lich-hen/ngay" class="btn btn-outline-primary">Hôm nay</a>{% endif %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#walkInModal"><i class="bx bx-user-plus me-1"></i>Khách vãng lai</button>
+  </form>
+</div>
+
+<div class="day-board">
+  {% for col in columns %}
+    {% if col.visits.length or col.status in ['NEW', 'SCHEDULED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED'] %}
+    <div class="board-col" style="--col-color: var(--bs-{{ col.meta.color }})">
+      <div class="board-col-head">
+        <span class="text-{{ col.meta.color }}"><i class="bx {{ col.meta.icon }} me-1"></i>{{ col.meta.label }}</span>
+        <span class="badge rounded-pill bg-label-{{ col.meta.color }}">{{ col.visits.length }}</span>
+      </div>
+      {% for v in col.visits %}
+        <div class="visit-card">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <a href="/admin/lich-hen/{{ v.id }}" class="fw-semibold d-block">{{ v.customer.fullName }}</a>
+              <a href="tel:{{ v.customer.phone }}" class="small text-muted">{{ v.customer.phone | phone }}</a>
+            </div>
+            {% if v.scheduledAt %}<span class="badge bg-label-primary"><i class="bx bx-time-five"></i> {{ v.scheduledAt | vnDate('HH:mm') }}</span>{% endif %}
+          </div>
+          {% if v.concern %}<div class="small mt-1">{{ v.concern }}</div>{% endif %}
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="small text-muted">{{ v.source | sourceLabel }}{% if v.totals.total %} · {{ v.totals.total | money }}{% endif %}</span>
+            {{ statusMenu(v, 'xs') }}
+          </div>
+        </div>
+      {% else %}
+        <p class="text-muted small text-center mb-0 py-3">Trống</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

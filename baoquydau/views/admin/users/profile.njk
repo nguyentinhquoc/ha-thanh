@@ -1,0 +1,40 @@
+{% extends "layouts/admin.njk" %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">Hồ sơ của tôi</h4>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title m-0">Thông tin</h5></div>
+      <div class="card-body">
+        <form data-api="/api/admin/profile" data-method="PATCH" data-success-message="Đã lưu hồ sơ">
+          <div class="mb-3"><label class="form-label">Email</label><input type="text" class="form-control" value="{{ profile.email }}" disabled></div>
+          <div class="mb-3"><label class="form-label">Vai trò</label><input type="text" class="form-control" value="{{ profile.role | roleLabel }}" disabled></div>
+          <div class="mb-3"><label class="form-label" for="pfName">Họ tên</label><input type="text" class="form-control" id="pfName" name="fullName" value="{{ profile.fullName }}" required><div class="invalid-feedback" data-error-for="fullName"></div></div>
+          <div class="mb-3">
+            <label class="form-label" for="pfTelegram">Telegram user ID</label>
+            <input type="text" class="form-control" id="pfTelegram" name="telegramUserId" value="{{ profile.telegramUserId or '' }}" inputmode="numeric" placeholder="VD: 123456789">
+            <div class="invalid-feedback" data-error-for="telegramUserId"></div>
+            <div class="form-text">Nhắn <code>/start</code> cho bot <strong>@userinfobot</strong> trên Telegram để lấy ID. Khi bạn bấm nút “Đã gọi”… trong nhóm, lịch sử sẽ ghi tên bạn.</div>
+          </div>
+          <button class="btn btn-primary" type="submit">Lưu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title m-0">Đổi mật khẩu</h5></div>
+      <div class="card-body">
+        <form data-api="/api/admin/profile/password" data-method="POST" data-success-message="Đã đổi mật khẩu">
+          <div class="mb-3"><label class="form-label" for="pwCurrent">Mật khẩu hiện tại</label><input type="password" class="form-control" id="pwCurrent" name="currentPassword" autocomplete="current-password" required><div class="invalid-feedback" data-error-for="currentPassword"></div></div>
+          <div class="mb-3"><label class="form-label" for="pwNew">Mật khẩu mới</label><input type="password" class="form-control" id="pwNew" name="newPassword" minlength="8" autocomplete="new-password" required><div class="invalid-feedback" data-error-for="newPassword"></div></div>
+          <div class="mb-3"><label class="form-label" for="pwConfirm">Nhập lại mật khẩu mới</label><input type="password" class="form-control" id="pwConfirm" name="confirmPassword" autocomplete="new-password" required><div class="invalid-feedback" data-error-for="confirmPassword"></div></div>
+          <p class="small text-muted">Các thiết bị khác đang đăng nhập bằng tài khoản này sẽ bị đăng xuất.</p>
+          <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

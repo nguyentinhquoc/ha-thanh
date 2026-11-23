@@ -21,3 +21,17 @@ Thumbs.db
 desktop.ini
 *.log
 *.exe
+
+# ── App NestJS ──
+dist/
+src/generated/
+.env
+public/uploads/*
+!public/uploads/.gitkeep
+public/admin/vendor/npm/
+coverage/
+backups/
+
+# Template admin gốc (Sneat) – chỉ giữ ở máy làm mẫu
+Admin-Html/
+tsconfig*.tsbuildinfo

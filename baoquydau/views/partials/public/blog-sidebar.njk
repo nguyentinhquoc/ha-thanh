@@ -1,0 +1,36 @@
+<aside class="blog-sidebar">
+  <div class="sidebar-box">
+    <form action="/blog" method="get" role="search" class="sidebar-search">
+      <label for="blogSearch" class="visually-hidden">Tìm bài viết</label>
+      <input id="blogSearch" type="search" name="q" value="{{ query.q if query else '' }}" placeholder="Tìm bài viết…" maxlength="100">
+      <button type="submit" aria-label="Tìm"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+
+  {% if categories and categories.length %}
+  <div class="sidebar-box">
+    <h3 class="sidebar-title">Danh mục</h3>
+    <ul class="sidebar-categories">
+      {% for cat in categories %}
+        <li><a href="/blog/danh-muc/{{ cat.slug }}"{% if activeCategory == cat.slug %} class="active"{% endif %}>{{ cat.name }} <span>{{ cat._count.posts }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if tags and tags.length %}
+  <div class="sidebar-box">
+    <h3 class="sidebar-title">Thẻ</h3>
+    <div class="sidebar-tags">
+      {% for tag in tags %}<a href="/blog/the/{{ tag.slug }}"{% if activeTag == tag.slug %} class="active"{% endif %}>{{ tag.name }}</a>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sidebar-box sidebar-cta">
+    <h3>Cần bác sĩ tư vấn riêng?</h3>
+    <p>Gọi hoặc để lại thông tin, phòng khám sẽ gọi lại ngay trong giờ làm việc.</p>
+    <a href="tel:{{ site.hotline }}" class="btn btn-light w-100 mb-2"><i class="bi bi-telephone-fill"></i> {{ site.hotlineText }}</a>
+    <a href="/lien-he" class="btn btn-outline-light w-100">Đặt lịch khám</a>
+  </div>
+</aside>

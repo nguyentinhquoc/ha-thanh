@@ -1,0 +1,144 @@
+{# Tiêu đề trang con: h1 + mô tả + breadcrumb #}
+{% macro pageHero(title, lead, crumbs) %}
+<section class="page-hero section">
+  <div class="container" data-aos="fade-up">
+    {% if crumbs and crumbs.length %}
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        {% for crumb in crumbs %}
+          {% if loop.last %}
+            <li class="breadcrumb-item active" aria-current="page">{{ crumb.name }}</li>
+          {% else %}
+            <li class="breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.name }}</a></li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </nav>
+    {% endif %}
+    <h1>{{ title }}</h1>
+    {% if lead %}<p class="page-hero-lead">{{ lead }}</p>{% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{# Mục hỏi đáp dạng accordion (giữ giao diện faq-9 của landing cũ) #}
+{% macro faqSection(faqs, title='Bạn còn băn khoăn?', moreLink=true, sectionId='faq', topic='', moreHref='/hoi-dap', moreText='Xem tất cả câu hỏi', extraClass='') %}
+{% if faqs and faqs.length %}
+<section class="faq-9 faq section {{ extraClass }}" id="{{ sectionId }}">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-5" data-aos="fade-up">
+        <h2 class="faq-title">{{ title }}</h2>
+        <p class="faq-description">Những câu hỏi người bệnh hay hỏi{% if topic %} về {{ topic }}{% endif %}. Gọi <a href="tel:{{ site.hotline }}">{{ site.hotlineText }}</a> để được bác sĩ giải đáp riêng tư.</p>
+        {% if moreLink %}<a href="{{ moreHref }}" class="btn btn-outline-primary rounded-pill mt-2">{{ moreText }} <i class="bi bi-arrow-right"></i></a>{% endif %}
+      </div>
+      <div class="col-lg-7" data-aos="fade-up" data-aos-delay="200">
+        <div class="faq-container">
+          {% for faq in faqs %}
+          <div class="faq-item{% if loop.first %} faq-active{% endif %}">
+            <h3>{{ faq.question }}</h3>
+            <div class="faq-content">{{ faq.answer | safe }}</div>
+            <i class="faq-toggle bi bi-chevron-right"></i>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{# Thẻ bài viết #}
+{% macro postCard(post, headingTag='h3') %}
+<article class="post-card h-100">
+  <a href="/blog/{{ post.slug }}" class="post-card-thumb" tabindex="-1" aria-hidden="true">
+    {% if post.coverImage %}
+      <img src="{{ post.coverImage }}" alt="{{ post.coverAlt or post.title }}" loading="lazy" width="800" height="450">
+    {% else %}
+      <span class="post-card-placeholder"><i class="bi bi-journal-medical"></i></span>
+    {% endif %}
+  </a>
+  <div class="post-card-body">
+    {% if post.category %}<a class="post-card-cat" href="/blog/danh-muc/{{ post.category.slug }}">{{ post.category.name }}</a>{% endif %}
+    <{{ headingTag }} class="post-card-title"><a href="/blog/{{ post.slug }}">{{ post.title }}</a></{{ headingTag }}>
+    {% if post.excerpt %}<p class="post-card-excerpt">{{ post.excerpt | truncate(150) }}</p>{% endif %}
+    <div class="post-card-meta">
+      <time datetime="{{ post.publishedAt | isoDate }}"><i class="bi bi-calendar3"></i> {{ post.publishedAt | vnDate('DD/MM/YYYY') }}</time>
+      <span><i class="bi bi-clock"></i> {{ post.readingMinutes }} phút đọc</span>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{# Phân trang trang public #}
+{% macro pager(meta, basePath, query) %}
+{% if meta.totalPages > 1 %}
+<nav class="blog-pagination" aria-label="Phân trang">
+  <ul>
+    {% if meta.page > 1 %}<li><a href="{{ (meta.page - 1) | pageUrl(basePath, query) }}" rel="prev" aria-label="Trang trước"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+    {% for p in pageWindow(meta.page, meta.totalPages) %}
+      {% if p == '…' %}<li><span>…</span></li>
+      {% elif p == meta.page %}<li><span class="active" aria-current="page">{{ p }}</span></li>
+      {% else %}<li><a href="{{ p | pageUrl(basePath, query) }}">{{ p }}</a></li>{% endif %}
+    {% endfor %}
+    {% if meta.page < meta.totalPages %}<li><a href="{{ (meta.page + 1) | pageUrl(basePath, query) }}" rel="next" aria-label="Trang sau"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# Thẻ dẫn sang các trang kiến thức #}
+{% macro knowledgeLinks(current='') %}
+<section class="knowledge-links section light-background">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Tìm hiểu kỹ về cắt bao quy đầu</h2>
+    <p>Kiến thức do bác sĩ Phòng khám Ngoại Hà Thành biên soạn</p>
+  </div>
+  <div class="container">
+    <div class="row g-4">
+      {% set icons = { 'dau-hieu': 'bi-search-heart', 'loi-ich': 'bi-shield-plus', 'quy-trinh': 'bi-list-check', 'cham-soc': 'bi-bandaid' } %}
+      {% for page in knowledgePages %}{% if page.key != current %}
+      <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+        <a href="{{ page.href }}" class="knowledge-card">
+          <i class="bi {{ icons[page.key] }}"></i>
+          <h3>{{ page.label }}</h3>
+          <span>Xem chi tiết <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{# Lưới thẻ dịch vụ (trang chủ, /dich-vu, "dịch vụ khác" cuối trang dịch vụ) #}
+{% macro serviceCards(services, headingTag='h3') %}
+<div class="row g-4">
+  {% for svc in services %}
+  <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 100 }}">
+    <a href="/dich-vu/{{ svc.slug }}" class="service-card">
+      <span class="service-card-icon"><i class="bi {{ svc.icon }}"></i></span>
+      <{{ headingTag }} class="service-card-title">{{ svc.name }}</{{ headingTag }}>
+      {% if svc.heroLead %}<p>{{ svc.heroLead | truncate(140) }}</p>{% endif %}
+      <span class="service-card-more">Xem chi tiết <i class="bi bi-arrow-right"></i></span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# Bảng giá của 1 dịch vụ (trang dịch vụ, /chi-phi) #}
+{% macro priceTable(items, headingTag='h3') %}
+<div class="price-table">
+  {% for item in items %}
+  <div class="price-row">
+    <div class="price-row-info">
+      <{{ headingTag }} class="price-row-name">{{ item.name }}</{{ headingTag }}>
+      {% if item.note %}<p>{{ item.note }}</p>{% endif %}
+    </div>
+    <span class="price-row-value{% if item.price == 'Liên hệ' %} is-contact{% endif %}">{{ item.price }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
