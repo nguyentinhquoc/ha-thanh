@@ -16,8 +16,8 @@ export const SITE = {
   zalo: 'https://zalo.me/0913176135',
   messenger: 'https://m.me/hathanhphongkhamngoaikhoaninhbinh',
   facebook: 'https://www.facebook.com/hathanhphongkhamngoaikhoaninhbinh',
-  logo: '/assets/img/clinic/logo.webp',
-  ogImage: '/assets/img/clinic/og-image.jpg',
+  logo: '/assets/img/clinic/logo-ht.webp',
+  ogImage: '/assets/img/clinic/og-banner.jpg',
   hours: ['Thứ 2 – Thứ 6: 8h00 – 22h00', 'Thứ 7 – Chủ nhật: 8h00 – 21h00'],
   tiktokPixel: 'DBJ9U8RC77UBKGR7MI7G',
 } as const;

@@ -65,7 +65,7 @@
       plugins: 'autolink link lists image table media code wordcount autoresize searchreplace fullscreen',
       toolbar: 'undo redo | blocks | bold italic underline | bullist numlist blockquote | alignleft aligncenter alignright | link image media table | removeformat code fullscreen',
       block_formats: 'Đoạn văn=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
-      content_style: 'body{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:16px;line-height:1.75;color:#2b3440} img{max-width:100%;height:auto}',
+      content_style: 'body{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:16px;line-height:1.75;color:#2c3a33} img{max-width:100%;height:auto}',
       branding: false,
       promotion: false,
       relative_urls: false,

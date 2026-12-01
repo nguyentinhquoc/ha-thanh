@@ -6,11 +6,11 @@
       <stop offset="1" stop-color="#f3b896"/>
     </linearGradient>
   </defs>
-  <circle cx="200" cy="205" r="175" fill="#e8f3ff"/>
-  <circle cx="62" cy="250" r="6" fill="#cfe3fb"/>
-  <circle cx="338" cy="268" r="9" fill="#cfe3fb"/>
-  <circle cx="320" cy="320" r="5" fill="#cfe3fb"/>
-  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c9dcf2"/>
+  <circle cx="200" cy="205" r="175" fill="#ecf7f1"/>
+  <circle cx="62" cy="250" r="6" fill="#d2ecdd"/>
+  <circle cx="338" cy="268" r="9" fill="#d2ecdd"/>
+  <circle cx="320" cy="320" r="5" fill="#d2ecdd"/>
+  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c8e3d4"/>
   <!-- outline underlay -->
   <path d="M180,96 C178,126 132,140 130,186 L130,320 C130,350 155,365 200,365 C245,365 270,350 270,320 L270,186 C268,140 222,126 220,96 Z" fill="#d58a68" stroke="#d58a68" stroke-width="10" stroke-linejoin="round"/>
   <!-- body -->
@@ -30,5 +30,5 @@
   <!-- pain marks -->
   <path d="M96,96 l22,14 l-12,7 l24,17" fill="none" stroke="#ff4d4d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M304,96 l-22,14 l12,7 l-24,17" fill="none" stroke="#ff4d4d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M296,176 c0,0 -13,17 -13,26 a13,13 0 0 0 26,0 c0,-9 -13,-26 -13,-26z" fill="#7cc4ff"/>
+  <path d="M296,176 c0,0 -13,17 -13,26 a13,13 0 0 0 26,0 c0,-9 -13,-26 -13,-26z" fill="#7fd3a4"/>
 </svg>

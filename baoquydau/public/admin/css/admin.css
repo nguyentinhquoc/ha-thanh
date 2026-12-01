@@ -1,7 +1,7 @@
-/* Tuỳ chỉnh Sneat cho Phòng khám Ngoại Hà Thành: màu xanh y tế theo nhận diện website, font tiếng Việt */
+/* Tuỳ chỉnh Sneat cho Phòng khám Ngoại Hà Thành: màu xanh lá theo nhận diện website, font tiếng Việt */
 :root {
-  --ht-primary: #1565c0;
-  --ht-primary-rgb: 21, 101, 192;
+  --ht-primary: #0f7a43;
+  --ht-primary-rgb: 15, 122, 67;
 }
 
 body,
@@ -11,7 +11,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .bg-primary, .btn-primary, .badge.bg-primary { background-color: var(--ht-primary) !important; border-color: var(--ht-primary) !important; }
-.btn-primary:hover, .btn-primary:focus { background-color: #0f4f99 !important; border-color: #0f4f99 !important; }
+.btn-primary:hover, .btn-primary:focus { background-color: #0a5a31 !important; border-color: #0a5a31 !important; }
 .btn-outline-primary { color: var(--ht-primary); border-color: var(--ht-primary); }
 .btn-outline-primary:hover { background-color: var(--ht-primary); border-color: var(--ht-primary); color: #fff; }
 .text-primary, a { color: var(--ht-primary); }
@@ -56,7 +56,7 @@ h1, h2, h3, h4, h5, h6 {
 .drag-handle { cursor: grab; color: #a1acb8; }
 
 .timeline-simple { list-style: none; padding-left: 0; margin: 0; }
-.timeline-simple li { position: relative; padding-left: 1.4rem; padding-bottom: .9rem; border-left: 2px solid #e7e7ff; margin-left: .4rem; }
+.timeline-simple li { position: relative; padding-left: 1.4rem; padding-bottom: .9rem; border-left: 2px solid #dcefe4; margin-left: .4rem; }
 .timeline-simple li:last-child { border-left-color: transparent; padding-bottom: 0; }
 .timeline-simple li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ht-primary); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(var(--ht-primary-rgb), .25); }
 

@@ -6,14 +6,14 @@
       <stop offset="1" stop-color="#f3b896"/>
     </linearGradient>
     <linearGradient id="shield" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" stop-color="#2f8bea"/>
-      <stop offset="1" stop-color="#1565c0"/>
+      <stop offset="0" stop-color="#2e9d5f"/>
+      <stop offset="1" stop-color="#0f7a43"/>
     </linearGradient>
   </defs>
-  <circle cx="200" cy="205" r="175" fill="#e8f3ff"/>
-  <circle cx="60" cy="230" r="7" fill="#cfe3fb"/>
-  <circle cx="345" cy="190" r="6" fill="#cfe3fb"/>
-  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c9dcf2"/>
+  <circle cx="200" cy="205" r="175" fill="#ecf7f1"/>
+  <circle cx="60" cy="230" r="7" fill="#d2ecdd"/>
+  <circle cx="345" cy="190" r="6" fill="#d2ecdd"/>
+  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c8e3d4"/>
   <!-- outline underlay -->
   <path d="M130,205 C130,130 165,100 200,100 C235,100 270,130 270,205 L270,320 C270,350 245,365 200,365 C155,365 130,350 130,320 Z" fill="#d58a68" stroke="#d58a68" stroke-width="10" stroke-linejoin="round"/>
   <!-- body -->

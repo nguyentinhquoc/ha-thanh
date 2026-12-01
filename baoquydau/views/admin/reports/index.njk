@@ -116,7 +116,7 @@
     xaxis: { categories: data.map(function (d) { return d.day.slice(8, 10) + '/' + d.day.slice(5, 7); }), tickAmount: Math.min(data.length, 15) },
     yaxis: { labels: { formatter: function (v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + 'tr' : Math.round(v / 1000) + 'k'; } } },
     tooltip: { y: { formatter: function (v) { return Number(v).toLocaleString('vi-VN') + ' ₫'; } } },
-    colors: ['#2e9d47'], dataLabels: { enabled: false }, plotOptions: { bar: { borderRadius: 4, columnWidth: '60%' } }
+    colors: ['#0f7a43'], dataLabels: { enabled: false }, plotOptions: { bar: { borderRadius: 4, columnWidth: '60%' } }
   }).render();
 })();
 </script>

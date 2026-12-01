@@ -13,9 +13,9 @@
       <path d="M165,100 C163,128 130,142 130,186 L130,320 C130,350 155,365 200,365 C245,365 270,350 270,320 L270,186 C270,142 237,128 235,100 Z"/>
     </clipPath>
   </defs>
-  <circle cx="200" cy="205" r="175" fill="#e8f3ff"/>
+  <circle cx="200" cy="205" r="175" fill="#ecf7f1"/>
   <circle cx="200" cy="170" r="160" fill="url(#glow)"/>
-  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c9dcf2"/>
+  <ellipse cx="200" cy="372" rx="86" ry="10" fill="#c8e3d4"/>
   <!-- outline underlay -->
   <path d="M165,100 C163,128 130,142 130,186 L130,320 C130,350 155,365 200,365 C245,365 270,350 270,320 L270,186 C270,142 237,128 235,100 Z" fill="#d07a62" stroke="#d07a62" stroke-width="10" stroke-linejoin="round"/>
   <!-- body -->
@@ -31,7 +31,7 @@
   <circle cx="230" cy="250" r="9" fill="#3b2a25"/>
   <circle cx="167" cy="246" r="3" fill="#fff"/>
   <circle cx="227" cy="246" r="3" fill="#fff"/>
-  <path d="M178,262 c0,0 -6,9 -6,13 a6,6 0 0 0 12,0 c0,-4 -6,-13 -6,-13z" fill="#7cc4ff"/>
+  <path d="M178,262 c0,0 -6,9 -6,13 a6,6 0 0 0 12,0 c0,-4 -6,-13 -6,-13z" fill="#7fd3a4"/>
   <ellipse cx="152" cy="276" rx="16" ry="9" fill="#ff7070" opacity=".85"/>
   <ellipse cx="248" cy="276" rx="16" ry="9" fill="#ff7070" opacity=".85"/>
   <path d="M184,292 q16,-14 32,0" fill="none" stroke="#3b2a25" stroke-width="5" stroke-linecap="round"/>

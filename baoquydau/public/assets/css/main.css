@@ -18,9 +18,9 @@
 /* Global Colors - màu nhận diện Phòng khám Ngoại Hà Thành (xanh y tế + xanh lá logo + đỏ hotline) */
 :root {
   --background-color: #ffffff;
-  --default-color: #2b3440;
-  --heading-color: #0d2b4e;
-  --accent-color: #1565c0;
+  --default-color: #2c3a33;
+  --heading-color: #0f2e1f;
+  --accent-color: #0f7a43;
   --brand-green: #2e9d47;
   --hot-color: #e53935;
   --surface-color: #ffffff;
@@ -29,26 +29,26 @@
 
 /* Nav Menu Colors */
 :root {
-  --nav-color: #2b3440;
-  --nav-hover-color: #1565c0;
+  --nav-color: #2c3a33;
+  --nav-hover-color: #0f7a43;
   --nav-mobile-background-color: #ffffff;
   --nav-dropdown-background-color: #ffffff;
-  --nav-dropdown-color: #2b3440;
-  --nav-dropdown-hover-color: #1565c0;
+  --nav-dropdown-color: #2c3a33;
+  --nav-dropdown-hover-color: #0f7a43;
 }
 
 /* Color Presets - These classes override global colors when applied to any section or element. */
 
 .light-background {
-  --background-color: #f2f8ff;
+  --background-color: #f2f9f5;
   --surface-color: #ffffff;
 }
 
 .dark-background {
-  --background-color: #1565c0;
+  --background-color: #0f7a43;
   --default-color: #ffffff;
   --heading-color: #ffffff;
-  --surface-color: #2f7fd6;
+  --surface-color: #1f8f55;
   --contrast-color: #ffffff;
 }
 
@@ -90,6 +90,55 @@ h5,
 h6 {
   color: var(--heading-color);
   font-family: var(--heading-font);
+}
+
+/* Bootstrap mặc định xanh dương: đưa nút và ô nhập về màu chủ đạo
+   (đổi biến --bs-* để các nút tuỳ biến theo khu vực vẫn thắng) */
+.btn-primary {
+  --bs-btn-bg: var(--accent-color);
+  --bs-btn-border-color: var(--accent-color);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--accent-color), black 20%);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--accent-color), black 20%);
+  --bs-btn-active-bg: color-mix(in srgb, var(--accent-color), black 28%);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--accent-color), black 28%);
+  --bs-btn-disabled-bg: var(--accent-color);
+  --bs-btn-disabled-border-color: var(--accent-color);
+  --bs-btn-focus-shadow-rgb: 15, 122, 67;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--accent-color);
+  --bs-btn-border-color: var(--accent-color);
+  --bs-btn-hover-bg: var(--accent-color);
+  --bs-btn-hover-border-color: var(--accent-color);
+  --bs-btn-active-bg: var(--accent-color);
+  --bs-btn-active-border-color: var(--accent-color);
+  --bs-btn-focus-shadow-rgb: 15, 122, 67;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--accent-color);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.accordion-button:focus {
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--accent-color), transparent 75%);
+}
+
+.btn-link {
+  --bs-btn-color: var(--accent-color);
+  --bs-btn-hover-color: color-mix(in srgb, var(--accent-color), black 20%);
+  --bs-btn-active-color: color-mix(in srgb, var(--accent-color), black 20%);
+  --bs-btn-focus-shadow-rgb: 15, 122, 67;
+}
+
+.form-check-input:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
 }
 
 /* Booking Form Messages
@@ -844,7 +893,7 @@ section,
   max-width: 100%;
   height: auto;
   border-radius: 24px;
-  box-shadow: 0 20px 50px rgba(13, 43, 78, 0.18);
+  box-shadow: 0 20px 50px rgba(15, 46, 31, 0.18);
 }
 
 .hero .hero-tagline {
@@ -1305,6 +1354,12 @@ section,
   }
 }
 
+.features .illus.poster {
+  max-width: 480px;
+  height: auto;
+  box-shadow: 0 10px 30px rgba(15, 46, 31, 0.12);
+}
+
 .features .illus {
   width: 100%;
   max-width: 380px;
@@ -1474,7 +1529,7 @@ section,
   width: 100%;
   max-width: 320px;
   height: auto;
-  filter: drop-shadow(0 10px 25px rgba(13, 43, 78, 0.12));
+  filter: drop-shadow(0 10px 25px rgba(15, 46, 31, 0.12));
 }
 
 @media (max-width: 991.98px) {
@@ -2235,7 +2290,7 @@ section,
   border-radius: 16px;
   background: var(--surface-color);
   border-top: 5px solid var(--brand-green);
-  box-shadow: 0 10px 30px rgba(13, 43, 78, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 46, 31, 0.08);
 }
 
 .care .care-card.dont {
@@ -2330,7 +2385,7 @@ section,
   border-radius: 14px;
   background: var(--surface-color);
   border: 1px solid color-mix(in srgb, var(--accent-color), transparent 85%);
-  box-shadow: 0 6px 20px rgba(13, 43, 78, 0.06);
+  box-shadow: 0 6px 20px rgba(15, 46, 31, 0.06);
   font-weight: 600;
   color: var(--heading-color);
   line-height: 1.4;
